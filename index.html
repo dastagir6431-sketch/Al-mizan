@@ -1,0 +1,3350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Al-Mizan Study Quest — Arabic Nahv &amp; Ṣarf Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-parchment: #f8f5ee;
+      --bg-surface: #ffffff;
+      --bg-warm: #f1ece1;
+      --ink-main: #1e293b;
+      --ink-muted: #526071;
+      --emerald: #0f766e;
+      --emerald-bright: #14b8a6;
+      --emerald-soft: #ccfbf1;
+      --gold: #b45309;
+      --gold-soft: #fef3c7;
+      --indigo: #4338ca;
+      --indigo-soft: #e0e7ff;
+      --crimson: #b91c1c;
+      --crimson-soft: #fee2e2;
+      --border-scholar: #e2dac9;
+      --shadow-card: 0 8px 24px rgba(30, 41, 59, 0.06);
+      --shadow-float: 0 16px 38px rgba(30, 41, 59, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-parchment);
+      color: var(--ink-main);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; }
+
+    .arabic-display {
+      font-family: 'Amiri', serif;
+      direction: rtl;
+      unicode-bidi: isolate;
+      font-size: clamp(1.45rem, 3vw, 2.05rem);
+      font-weight: 700;
+      line-height: 1.75;
+      color: var(--emerald);
+    }
+
+    .hidden { display: none !important; }
+
+    #auth-view {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+      background:
+        radial-gradient(circle at 14% 16%, rgba(15, 118, 110, 0.08), transparent 45%),
+        radial-gradient(circle at 86% 84%, rgba(180, 83, 9, 0.09), transparent 45%),
+        var(--bg-parchment);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 490px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-scholar);
+      border-radius: 24px;
+      padding: 32px 26px;
+      box-shadow: var(--shadow-float);
+    }
+
+    .brand-mark {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--emerald-bright), var(--emerald));
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-family: 'Amiri', serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin: 0 auto 12px;
+      box-shadow: 0 8px 20px rgba(15, 118, 110, 0.25);
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 0;
+      color: var(--ink-muted);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 800;
+    }
+
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border-scholar);
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-scholar);
+      background: #ffffff;
+      color: var(--ink-main);
+      font-size: 0.92rem;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--emerald-bright), var(--emerald));
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22);
+    }
+
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.04); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: var(--bg-warm);
+      color: var(--ink-main);
+      border: 1px solid var(--border-scholar);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .btn-secondary:hover:not(:disabled) { background: #e8e1d2; }
+    .btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #d97706, var(--gold));
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 15px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      box-shadow: 0 4px 12px rgba(180, 83, 9, 0.24);
+    }
+
+    .btn-gold:hover:not(:disabled) { filter: brightness(1.04); }
+    .btn-gold:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-danger-soft {
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-weight: 700;
+      font-size: 0.76rem;
+    }
+
+    .alert-err {
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      border: 1px solid #fecaca;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(248, 245, 238, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-scholar);
+    }
+
+    .topbar-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 12px 18px 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .status-strip {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 18px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-strip {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 18px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .nav-tab-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-scholar);
+      background: var(--bg-surface);
+      color: var(--ink-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .nav-tab-btn:hover { border-color: var(--emerald); color: var(--emerald); }
+
+    .nav-tab-btn.active {
+      background: var(--emerald);
+      color: #ffffff;
+      border-color: var(--emerald);
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-scholar);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .xp-track {
+      width: 96px;
+      height: 8px;
+      background: var(--bg-warm);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-scholar);
+    }
+
+    .xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--emerald-bright), #10b981);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .app-container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 24px 18px 72px;
+    }
+
+    .surface-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-scholar);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .section-gap { margin-top: 22px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .badge-green { background: var(--emerald-soft); color: var(--emerald); }
+    .badge-gold { background: var(--gold-soft); color: var(--gold); }
+    .badge-indigo { background: var(--indigo-soft); color: var(--indigo); }
+    .badge-neutral { background: var(--bg-warm); color: var(--ink-muted); }
+
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 16px;
+    }
+
+    .hub-tile {
+      text-align: left;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-scholar);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .hub-tile:hover {
+      border-color: var(--emerald);
+      box-shadow: var(--shadow-float);
+      transform: translateY(-2px);
+    }
+
+    .hub-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      font-size: 1.05rem;
+      font-weight: 800;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .unit-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+
+    .unit-tab {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-scholar);
+      background: var(--bg-surface);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .unit-tab.active {
+      background: var(--emerald);
+      color: #ffffff;
+      border-color: var(--emerald);
+    }
+
+    .paradigm-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 0.84rem;
+    }
+
+    .paradigm-table th, .paradigm-table td {
+      border: 1px solid var(--border-scholar);
+      padding: 8px 10px;
+      text-align: left;
+    }
+
+    .paradigm-table th { background: var(--bg-warm); font-weight: 700; }
+
+    .flashcard-stage { max-width: 720px; margin: 0 auto; }
+
+    .flashcard-box {
+      min-height: 320px;
+      background: linear-gradient(180deg, #ffffff 0%, #fffdf9 100%);
+      border: 1px solid var(--border-scholar);
+      border-radius: 22px;
+      padding: 26px 22px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+    }
+
+    .prove-it-box {
+      width: 100%;
+      max-width: 600px;
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 16px;
+      background: var(--bg-warm);
+      border: 1px solid var(--border-scholar);
+      text-align: left;
+    }
+
+    .confidence-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    .conf-btn {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-scholar);
+      background: #ffffff;
+      color: var(--ink-main);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border-scholar);
+      background: #ffffff;
+      color: var(--ink-main);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .choice-btn:hover:not(:disabled) { border-color: var(--emerald); background: #f0fdfa; }
+    .choice-btn:disabled { cursor: default; }
+
+    .choice-btn.correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+    }
+
+    .choice-btn.wrong {
+      border-color: var(--crimson);
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      font-weight: 700;
+    }
+
+    .pixel-garden-frame {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px solid #2f4f38;
+      background: linear-gradient(180deg, #8ecae6 0%, #c8e6c9 54%, #689f38 54%, #4e7a27 100%);
+      box-shadow: var(--shadow-card);
+    }
+
+    .pixel-sky-layer { position: relative; height: 92px; overflow: hidden; }
+
+    .pixel-sun {
+      position: absolute;
+      top: 16px;
+      right: 26px;
+      width: 28px;
+      height: 28px;
+      background: #fde047;
+      box-shadow: 0 0 0 4px rgba(253, 224, 71, 0.35), 4px 4px 0 #eab308;
+    }
+
+    .pixel-ground-layer {
+      position: relative;
+      padding: 18px;
+      background: linear-gradient(180deg, #558b2f 0%, #3e6b20 100%);
+      border-top: 4px solid #7cb342;
+    }
+
+    .pixel-panorama-wrap {
+      margin-bottom: 16px;
+      border: 2px solid #2f4f38;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #1e3a29;
+      box-shadow: 0 4px 0 rgba(20, 40, 26, 0.35);
+    }
+
+    #garden-pixel-canvas {
+      display: block;
+      width: 100%;
+      height: 152px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .seed-selector-strip {
+      background: rgba(255, 255, 255, 0.96);
+      border: 2px solid #2f4f38;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 0 rgba(20, 40, 26, 0.35);
+    }
+
+    .seed-chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    .seed-choice-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 12px;
+      border: 2px solid var(--border-scholar);
+      background: #ffffff;
+      color: var(--ink-main);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .seed-choice-chip.selected-seed {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.2);
+    }
+
+    .garden-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .plot-card {
+      position: relative;
+      background: rgba(255, 255, 255, 0.96);
+      border: 2px solid #2f4f38;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 202px;
+      box-shadow: 0 4px 0 rgba(20, 40, 26, 0.35);
+    }
+
+    .plot-card.hydrated-soil {
+      border-color: #0284c7;
+      background: rgba(240, 249, 255, 0.98);
+    }
+
+    .pixel-sprite-stage {
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: repeating-linear-gradient(0deg, #8d6e63 0px, #8d6e63 8px, #795548 8px, #795548 16px);
+      border: 2px solid #4e342e;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .plot-pixel-canvas {
+      width: 104px;
+      height: 66px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      display: block;
+    }
+
+    .rarity-common { background: #f3f4f6; color: #374151; }
+    .rarity-rare { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+    .rarity-epic { background: #f3e8ff; color: #7e22ce; border: 1px solid #e9d5ff; }
+    .rarity-mythic { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+
+    .cards-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 12px;
+    }
+
+    .item-card {
+      border: 1px solid var(--border-scholar);
+      border-radius: 14px;
+      padding: 14px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .item-card.locked { opacity: 0.72; background: #faf8f4; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.54);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-surface);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: var(--shadow-float);
+      border: 1px solid var(--border-scholar);
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink-main);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-float);
+      z-index: 90;
+      max-width: 92vw;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sign-in & Guest entry view -->
+  <section id="auth-view">
+    <div class="auth-card">
+      <div class="brand-mark" aria-label="Al-Mizan Emblem">مِيزَان</div>
+      <h1 style="margin:0;text-align:center;font-size:1.48rem;font-weight:800;">Al-Mizan Study Quest</h1>
+      <p style="margin:6px 0 0;text-align:center;font-size:0.84rem;color:var(--ink-muted);">
+        Arabic Nahv &amp; Ṣarf Studio • Textbook Lessons 1–5
+      </p>
+
+      <div style="margin-top:18px;display:grid;gap:9px;">
+        <button id="btn-google-signin" type="button" class="btn-secondary" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:11px 16px;background:#ffffff;">
+          <span>Continue with Google / Gmail</span>
+        </button>
+
+        <button id="btn-guest-signin" type="button" class="btn-primary" style="width:100%;">
+          Continue as Scholar (Guest)
+        </button>
+      </div>
+
+      <div class="divider">Or Sign In with Gmail / Email &amp; Password</div>
+
+      <div id="auth-remembered-emails-wrap" class="hidden" style="margin-bottom:14px;background:var(--bg-warm);border:1px solid var(--border-scholar);border-radius:12px;padding:10px 12px;">
+        <div style="font-size:0.72rem;font-weight:800;color:var(--emerald);margin-bottom:6px;">
+          Remembered Accounts:
+        </div>
+        <div id="auth-remembered-emails-list" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+      </div>
+
+      <form id="email-auth-form" novalidate>
+        <div style="margin-bottom:12px;">
+          <label for="auth-email" style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">Gmail or Email Address *</label>
+          <input id="auth-email" type="email" class="input-field" placeholder="name@gmail.com" autocomplete="email" required />
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label for="auth-username" style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">Scholar Name (Optional)</label>
+          <input id="auth-username" type="text" class="input-field" placeholder="e.g. TariqNahwi" />
+        </div>
+
+        <div id="wrap-auth-password" style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+            <label for="auth-password" style="font-size:0.78rem;font-weight:700;">Password (Required • Min 4 chars) *</label>
+            <button id="btn-toggle-auth-pwd" type="button" style="background:none;border:none;color:var(--emerald);font-size:0.74rem;font-weight:800;padding:0;">Show</button>
+          </div>
+          <input id="auth-password" type="password" class="input-field" placeholder="Enter your password (min 4 characters)" autocomplete="current-password" required />
+        </div>
+
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.78rem;font-weight:700;cursor:pointer;margin-top:8px;">
+          <input id="auth-remember-creds" type="checkbox" checked style="width:16px;height:16px;accent-color:var(--emerald);" />
+          <span>Remember Email Address</span>
+        </label>
+
+        <div id="auth-error" class="alert-err hidden" role="alert"></div>
+
+        <button type="submit" class="btn-primary" style="width:100%;margin-top:14px;">
+          Continue / Sign In
+        </button>
+      </form>
+
+      <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border-scholar);">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" data-action="export-save" class="btn-secondary" style="padding:8px 10px;font-size:0.78rem;">
+            Export Save (.json)
+          </button>
+          <button type="button" data-action="import-save" class="btn-secondary" style="padding:8px 10px;font-size:0.78rem;">
+            Import Save (.json)
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <input id="input-import-save-file" type="file" accept=".json,application/json" class="hidden" />
+
+  <!-- Main Study Quest application -->
+  <div id="app-view" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button type="button" data-nav="home" style="background:none;border:none;padding:0;display:flex;align-items:center;gap:10px;text-align:left;">
+          <span class="brand-mark" style="width:38px;height:38px;font-size:1.15rem;margin:0;border-radius:11px;">مِيزَان</span>
+          <div>
+            <div style="font-weight:800;font-size:0.98rem;line-height:1.15;">Al-Mizan Study Quest</div>
+            <div id="hud-user-label" style="font-size:0.73rem;color:var(--ink-muted);">Scholar</div>
+          </div>
+        </button>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+          <div class="hud-pill">
+            <span>Lvl <span id="hud-level">1</span></span>
+            <div class="xp-track"><div id="hud-xp-bar" class="xp-fill" style="width:0%;"></div></div>
+            <span id="hud-xp-text" style="color:var(--ink-muted);font-size:0.72rem;">0/100 XP</span>
+          </div>
+          <button type="button" class="btn-secondary" data-nav="profile" style="padding:6px 12px;font-size:0.78rem;">Profile</button>
+          <button type="button" class="btn-secondary" data-action="sign-out" style="padding:6px 12px;font-size:0.78rem;">Sign Out</button>
+        </div>
+      </div>
+
+      <div class="status-strip">
+        <span class="hud-pill">Coins: <span id="hud-coins">0</span></span>
+        <span class="hud-pill">Gems: <span id="hud-gems">0</span></span>
+        <span class="hud-pill">Can: <span id="hud-can-charges">3/3</span></span>
+        <span class="hud-pill">Streak: <span id="hud-streak">0</span>d</span>
+        <button type="button" class="badge badge-green" data-action="toggle-branch" style="border:none;">
+          Branch: <span id="hud-branch-label">Nahv</span>
+        </button>
+        <span id="hud-save-pill" class="badge badge-indigo">Autosaved</span>
+      </div>
+
+      <nav class="nav-strip" aria-label="Main Navigation Tabs">
+        <button id="nav-btn-home" type="button" class="nav-tab-btn active" data-nav="home">Study</button>
+        <button id="nav-btn-notes" type="button" class="nav-tab-btn" data-picker="notes">Summarized Notes</button>
+        <button id="nav-btn-flashcards" type="button" class="nav-tab-btn" data-picker="flashcards">Prove-It Flashcards</button>
+        <button id="nav-btn-mcq" type="button" class="nav-tab-btn" data-picker="mcq">MCQ Practice</button>
+        <button id="nav-btn-quiz" type="button" class="nav-tab-btn" data-picker="quiz">Quiz Quest</button>
+        <button id="nav-btn-milestones" type="button" class="nav-tab-btn" data-nav="milestones">Milestones</button>
+        <button id="nav-btn-shop" type="button" class="nav-tab-btn" data-nav="shop">Shop</button>
+        <button id="nav-btn-inventory" type="button" class="nav-tab-btn" data-nav="inventory">Inventory</button>
+        <button id="nav-btn-garden" type="button" class="nav-tab-btn" data-nav="garden">Garden</button>
+        <button id="nav-btn-profile" type="button" class="nav-tab-btn" data-nav="profile">Profile</button>
+      </nav>
+    </header>
+
+    <main class="app-container">
+      <!-- Study Hub -->
+      <section id="view-home">
+        <div class="surface-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;">
+          <div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px;">
+              <span class="badge badge-green">Strict Nahv &amp; Ṣarf Separation</span>
+              <span id="home-milestone-badge" class="badge badge-gold">Next Milestone: Lvl 2</span>
+            </div>
+            <h2 style="margin:0;font-size:1.36rem;font-weight:800;">Assalamu Alaikum, <span id="home-scholar-name">Scholar</span></h2>
+            <p style="margin:4px 0 0;color:var(--ink-muted);font-size:0.88rem;">
+              Summarized Notes, Prove-It Flashcards, MCQ Practice, and Quiz Quest prompt you to pick <strong>Nahv</strong> or <strong>Ṣarf</strong> every time.
+            </p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="btn-secondary" data-nav="profile">Profile</button>
+            <button type="button" class="btn-secondary" data-picker="notes">Summarized Notes</button>
+            <button type="button" class="btn-primary" data-picker="quiz">Quiz Quest</button>
+          </div>
+        </div>
+
+        <div class="hub-grid section-gap">
+          <button type="button" class="hub-tile" data-picker="notes">
+            <div class="hub-icon">1</div>
+            <div>
+              <div style="font-weight:800;font-size:1.02rem;">Summarized Notes</div>
+              <div style="font-size:0.83rem;color:var(--ink-muted);margin-top:4px;">Nahv &amp; Ṣarf textbook notes (Lessons 1–5).</div>
+            </div>
+            <span class="badge badge-neutral">Chooses Nahv / Ṣarf</span>
+          </button>
+
+          <button type="button" class="hub-tile" data-picker="flashcards">
+            <div class="hub-icon">2</div>
+            <div>
+              <div style="font-weight:800;font-size:1.02rem;">Prove-It Flashcards</div>
+              <div style="font-size:0.83rem;color:var(--ink-muted);margin-top:4px;">Flip summaries, answer Prove-It checks, and rate confidence.</div>
+            </div>
+            <span class="badge badge-green">Chooses Nahv / Ṣarf</span>
+          </button>
+
+          <button type="button" class="hub-tile" data-picker="mcq">
+            <div class="hub-icon">3</div>
+            <div>
+              <div style="font-weight:800;font-size:1.02rem;">MCQ Practice</div>
+              <div style="font-size:0.83rem;color:var(--ink-muted);margin-top:4px;">Textbook-grounded questions with locked choices &amp; seed drops.</div>
+            </div>
+            <span class="badge badge-gold">Chooses Nahv / Ṣarf</span>
+          </button>
+
+          <button type="button" class="hub-tile" data-picker="quiz">
+            <div class="hub-icon">4</div>
+            <div>
+              <div style="font-weight:800;font-size:1.02rem;">Quiz Quest</div>
+              <div style="font-size:0.83rem;color:var(--ink-muted);margin-top:4px;">Streak rounds awarding XP, Coins, Gems &amp; +1 can charge.</div>
+            </div>
+            <span class="badge badge-indigo">Chooses Nahv / Ṣarf</span>
+          </button>
+
+          <button type="button" class="hub-tile" data-nav="milestones">
+            <div class="hub-icon">5</div>
+            <div>
+              <div style="font-weight:800;font-size:1.02rem;">Milestones</div>
+              <div style="font-size:0.83rem;color:var(--ink-muted);margin-top:4px;">Level milestones with claimable rewards as you level up.</div>
+            </div>
+            <span id="tile-milestone-count" class="badge badge-neutral">0 / 4 Claimed</span>
+          </button>
+
+          <button type="button" class="hub-tile" data-nav="shop">
+            <div class="hub-icon">6</div>
+            <div>
+              <div style="font-weight:800;font-size:1.02rem;">Shop</div>
+              <div style="font-size:0.83rem;color:var(--ink-muted);margin-top:4px;">Tiered watering cans, seeds, compost, lanterns &amp; charms.</div>
+            </div>
+            <span class="badge badge-gold">Cans • Seeds • Items</span>
+          </button>
+
+          <button type="button" class="hub-tile" data-nav="inventory">
+            <div class="hub-icon">7</div>
+            <div>
+              <div style="font-weight:800;font-size:1.02rem;">Inventory</div>
+              <div style="font-size:0.83rem;color:var(--ink-muted);margin-top:4px;">Equip cans or use seeds, compost, lanterns &amp; charms.</div>
+            </div>
+            <span id="tile-inventory-count" class="badge badge-indigo">0 Items</span>
+          </button>
+
+          <button type="button" class="hub-tile" data-nav="garden">
+            <div class="hub-icon">8</div>
+            <div>
+              <div style="font-weight:800;font-size:1.02rem;">Garden</div>
+              <div style="font-size:0.83rem;color:var(--ink-muted);margin-top:4px;">Animated pixel-art plants, Garden Well &amp; plot watering.</div>
+            </div>
+            <span id="tile-garden-status" class="badge badge-green">Live Pixel Garden</span>
+          </button>
+        </div>
+
+        <div class="surface-card section-gap">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+            <div>
+              <h3 style="margin:0;font-size:1.05rem;font-weight:800;">Save Slots (3) &amp; JSON Backup</h3>
+              <p style="margin:2px 0 0;font-size:0.82rem;color:var(--ink-muted);">Save, load, or delete any of your 3 slots, or export/import a .json backup.</p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" class="btn-secondary" data-action="export-save" style="padding:7px 12px;font-size:0.78rem;">Export .json</button>
+              <button type="button" class="btn-secondary" data-action="import-save" style="padding:7px 12px;font-size:0.78rem;">Import .json</button>
+            </div>
+          </div>
+          <div id="save-slots-grid" class="cards-grid-3"></div>
+        </div>
+      </section>
+
+      <!-- Summarized Notes -->
+      <section id="view-notes" class="hidden">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+            <button type="button" class="btn-secondary" data-nav="home">Back to Study</button>
+            <h2 style="margin:0;font-size:1.24rem;font-weight:800;">Summarized Notes — <span id="notes-branch-label">Nahv</span></h2>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="btn-secondary" data-action="toggle-branch" style="font-size:0.8rem;padding:7px 12px;">Switch to <span class="other-branch-name">Ṣarf</span></button>
+            <button type="button" class="btn-secondary" data-picker="notes" style="font-size:0.8rem;padding:7px 13px;">Choose Nahv / Ṣarf</button>
+          </div>
+        </div>
+        <div id="notes-unit-tabs" class="unit-tabs"></div>
+        <div id="notes-content-card" class="surface-card"></div>
+      </section>
+
+      <!-- Prove-It Flashcards -->
+      <section id="view-flashcards" class="hidden">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+            <button type="button" class="btn-secondary" data-nav="home">Back to Study</button>
+            <h2 style="margin:0;font-size:1.24rem;font-weight:800;">Prove-It Flashcards — <span id="fc-branch-label">Nahv</span></h2>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <span id="fc-counter" class="badge badge-neutral">Card 1 / 5</span>
+            <button type="button" class="btn-secondary" data-action="toggle-branch" style="font-size:0.8rem;padding:7px 12px;">Switch to <span class="other-branch-name">Ṣarf</span></button>
+            <button type="button" class="btn-secondary" data-picker="flashcards" style="font-size:0.8rem;padding:7px 13px;">Choose Nahv / Ṣarf</button>
+          </div>
+        </div>
+
+        <div class="flashcard-stage">
+          <div class="flashcard-box">
+            <div style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <span id="fc-unit-badge" class="badge badge-green">Lesson</span>
+              <span id="fc-mastered-badge" class="badge badge-neutral">Unproved</span>
+            </div>
+
+            <div style="margin:14px 0;">
+              <div id="fc-arabic" class="arabic-display"></div>
+              <div id="fc-front-title" style="font-size:1.12rem;font-weight:800;margin-top:6px;"></div>
+              <div id="fc-front-sub" style="font-size:0.84rem;color:var(--ink-muted);margin-top:3px;"></div>
+            </div>
+
+            <div id="fc-answer-panel" class="hidden" style="width:100%;background:#f0fdf4;border:1px solid #86efac;border-radius:14px;padding:14px;margin-bottom:12px;text-align:left;">
+              <div style="font-weight:800;color:#166534;font-size:0.88rem;">Textbook Summary</div>
+              <div id="fc-back-meaning" style="font-size:0.9rem;margin-top:4px;"></div>
+              <div id="fc-back-note" style="font-size:0.82rem;color:var(--ink-muted);margin-top:6px;"></div>
+              <div style="margin-top:10px;font-size:0.76rem;font-weight:800;color:#166534;">Confidence Rating:</div>
+              <div class="confidence-row">
+                <button type="button" class="conf-btn" data-conf="low">Low (+3 XP)</button>
+                <button type="button" class="conf-btn" data-conf="medium">Medium (+7 XP, +4 Coins)</button>
+                <button type="button" class="conf-btn" data-conf="high">High (+12 XP, +6 Coins)</button>
+              </div>
+              <div id="fc-rate-feedback" style="margin-top:6px;font-size:0.78rem;font-weight:700;color:#166534;"></div>
+            </div>
+
+            <div class="prove-it-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                <span style="font-size:0.74rem;font-weight:800;color:var(--gold);text-transform:uppercase;">Prove It Check</span>
+                <span class="badge badge-gold">+15 XP • +8 Coins • +1 Gem</span>
+              </div>
+              <div id="fc-prove-prompt" style="font-size:0.88rem;font-weight:700;margin-bottom:10px;"></div>
+              <div id="fc-prove-choices" style="display:grid;gap:8px;"></div>
+              <div id="fc-prove-feedback" style="margin-top:8px;font-size:0.82rem;font-weight:700;"></div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px;width:100%;">
+              <button type="button" class="btn-secondary" data-fc="prev">Previous</button>
+              <button type="button" class="btn-secondary" data-fc="flip">Flip / Reveal Summary</button>
+              <button type="button" class="btn-primary" data-fc="next">Next Card</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MCQ Practice -->
+      <section id="view-mcq" class="hidden">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+            <button type="button" class="btn-secondary" data-nav="home">Back to Study</button>
+            <h2 style="margin:0;font-size:1.24rem;font-weight:800;">MCQ Practice — <span id="mcq-branch-label">Nahv</span></h2>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <span id="mcq-score-badge" class="badge badge-green">Score: 0</span>
+            <button type="button" class="btn-secondary" data-action="toggle-branch" style="font-size:0.8rem;padding:7px 12px;">Switch to <span class="other-branch-name">Ṣarf</span></button>
+            <button type="button" class="btn-secondary" data-picker="mcq" style="font-size:0.8rem;padding:7px 13px;">Choose Nahv / Ṣarf</button>
+          </div>
+        </div>
+
+        <div id="mcq-topic-tabs" class="unit-tabs"></div>
+
+        <div class="surface-card" style="max-width:720px;margin:0 auto;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <span id="mcq-q-meta" class="badge badge-neutral">Question 1</span>
+            <span class="badge badge-gold">+20 XP • +1 Can Charge</span>
+          </div>
+          <div id="mcq-arabic" class="arabic-display" style="margin-bottom:8px;"></div>
+          <h3 id="mcq-prompt" style="margin:0 0 16px;font-size:1.04rem;font-weight:700;"></h3>
+          <div id="mcq-choices" style="display:grid;gap:10px;"></div>
+          <div id="mcq-feedback" class="hidden" style="margin-top:16px;padding:14px;border-radius:14px;background:var(--bg-warm);border:1px solid var(--border-scholar);"></div>
+          <div style="display:flex;justify-content:flex-end;margin-top:18px;">
+            <button id="btn-mcq-next" type="button" class="btn-primary" disabled>Next Question</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quiz Quest -->
+      <section id="view-quiz" class="hidden">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+            <button type="button" class="btn-secondary" data-nav="home">Back to Study</button>
+            <h2 style="margin:0;font-size:1.24rem;font-weight:800;">Quiz Quest — <span id="quiz-branch-label">Nahv</span></h2>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <span id="quiz-streak-pill" class="badge badge-gold">Streak: 0</span>
+            <span id="quiz-progress-pill" class="badge badge-green">1 / 5</span>
+            <button type="button" class="btn-secondary" data-action="toggle-branch" style="font-size:0.8rem;padding:7px 12px;">Switch to <span class="other-branch-name">Ṣarf</span></button>
+            <button type="button" class="btn-secondary" data-picker="quiz" style="font-size:0.8rem;padding:7px 13px;">Choose Nahv / Ṣarf</button>
+          </div>
+        </div>
+
+        <div id="quiz-stage-card" class="surface-card" style="max-width:720px;margin:0 auto;">
+          <div id="quiz-arabic" class="arabic-display" style="margin-bottom:8px;"></div>
+          <h3 id="quiz-prompt" style="margin:0 0 16px;font-size:1.05rem;font-weight:700;"></h3>
+          <div id="quiz-choices" style="display:grid;gap:10px;"></div>
+          <div id="quiz-feedback" class="hidden" style="margin-top:16px;padding:14px;border-radius:14px;background:var(--bg-warm);border:1px solid var(--border-scholar);"></div>
+          <div style="display:flex;justify-content:flex-end;margin-top:18px;">
+            <button id="btn-quiz-next" type="button" class="btn-primary" disabled>Continue</button>
+          </div>
+        </div>
+
+        <div id="quiz-summary-card" class="surface-card hidden" style="max-width:640px;margin:0 auto;text-align:center;">
+          <h3 style="margin:8px 0 6px;font-size:1.25rem;font-weight:800;">Quest Round Complete</h3>
+          <p id="quiz-summary-text" style="margin:0 0 18px;color:var(--ink-muted);"></p>
+          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
+            <button id="btn-quiz-replay" type="button" class="btn-primary">Play Another Round</button>
+            <button type="button" class="btn-secondary" data-nav="garden">Go to Garden</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Milestones -->
+      <section id="view-milestones" class="hidden">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+            <button type="button" class="btn-secondary" data-nav="home">Back to Study</button>
+            <h2 style="margin:0;font-size:1.24rem;font-weight:800;">Level Milestones</h2>
+          </div>
+          <span id="milestones-summary-badge" class="badge badge-gold">Level 1</span>
+        </div>
+        <div id="milestones-list" style="display:grid;gap:12px;"></div>
+      </section>
+
+      <!-- Shop -->
+      <section id="view-shop" class="hidden">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+            <button type="button" class="btn-secondary" data-nav="home">Back to Study</button>
+            <h2 style="margin:0;font-size:1.24rem;font-weight:800;">Scholar Shop</h2>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <span class="badge badge-gold">Coins: <span id="shop-coins">0</span></span>
+            <span class="badge badge-green">Gems: <span id="shop-gems">0</span></span>
+            <button type="button" class="btn-secondary" data-nav="inventory" style="padding:6px 12px;font-size:0.78rem;">Inventory</button>
+          </div>
+        </div>
+
+        <div class="surface-card">
+          <h3 style="margin:0 0 12px;font-size:1.06rem;font-weight:800;">Tiered Watering Cans</h3>
+          <div id="shop-cans-grid" class="cards-grid-3"></div>
+        </div>
+
+        <div class="surface-card section-gap">
+          <h3 style="margin:0 0 12px;font-size:1.06rem;font-weight:800;">Seeds, Compost, Lanterns &amp; Charms</h3>
+          <div id="shop-items-grid" class="cards-grid-3"></div>
+        </div>
+      </section>
+
+      <!-- Inventory -->
+      <section id="view-inventory" class="hidden">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+            <button type="button" class="btn-secondary" data-nav="home">Back to Study</button>
+            <h2 style="margin:0;font-size:1.24rem;font-weight:800;">Purchased Items Inventory</h2>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <span id="inventory-total-badge" class="badge badge-gold">0 Items</span>
+            <button type="button" class="btn-primary" data-nav="shop" style="padding:7px 13px;font-size:0.78rem;">Shop</button>
+          </div>
+        </div>
+
+        <div class="surface-card">
+          <div id="inventory-filter-tabs" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+            <button type="button" class="unit-tab active" data-inv-filter="all">All</button>
+            <button type="button" class="unit-tab" data-inv-filter="can">Watering Cans</button>
+            <button type="button" class="unit-tab" data-inv-filter="seed">Seeds</button>
+            <button type="button" class="unit-tab" data-inv-filter="booster">Boosters &amp; Charms</button>
+            <button type="button" class="unit-tab" data-inv-filter="decor">Lanterns</button>
+          </div>
+          <div id="inventory-items-grid" class="cards-grid-3"></div>
+        </div>
+      </section>
+
+      <!-- Pixel-Art Garden -->
+      <section id="view-garden" class="hidden">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+            <button type="button" class="btn-secondary" data-nav="home">Back to Study</button>
+            <h2 style="margin:0;font-size:1.24rem;font-weight:800;">Pixel-Art Garden</h2>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <span id="garden-can-pill" class="badge badge-green">Can: 3/3</span>
+            <span id="garden-seed-bag-pill" class="badge badge-gold">Seeds: 0</span>
+            <button type="button" class="btn-secondary" data-nav="shop" style="padding:6px 12px;font-size:0.78rem;">Shop</button>
+            <button type="button" class="btn-secondary" data-nav="inventory" style="padding:6px 12px;font-size:0.78rem;">Inventory</button>
+          </div>
+        </div>
+
+        <div class="surface-card" style="margin-bottom:16px;padding:16px 20px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+            <div>
+              <div style="font-weight:800;font-size:0.94rem;">
+                Garden Well &amp; Can: <span id="well-can-name">Tin Can</span> •
+                Charges: <span id="well-can-charges">3 / 3</span> •
+                Plot Cooldown: <span id="well-cooldown-info">20s</span>
+              </div>
+              <div style="font-size:0.79rem;color:var(--ink-muted);margin-top:2px;">
+                1 charge per water + 20s per-plot hydration cooldown. Correct study answers grant +1 charge.
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button id="btn-cycle-can" type="button" class="btn-secondary" style="font-size:0.8rem;padding:8px 12px;">Switch Can</button>
+              <button id="btn-well-free-refill" type="button" class="btn-secondary" style="font-size:0.8rem;padding:8px 12px;">Well Free Refill</button>
+              <button id="btn-well-coin-refill" type="button" class="btn-gold" style="font-size:0.8rem;padding:8px 12px;">Refill Can (15 Coins)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pixel-garden-frame">
+          <div class="pixel-sky-layer">
+            <div class="pixel-sun"></div>
+          </div>
+          <div class="pixel-ground-layer">
+            <div class="pixel-panorama-wrap">
+              <canvas id="garden-pixel-canvas" width="640" height="152"></canvas>
+            </div>
+
+            <div class="seed-selector-strip">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+                <span style="font-size:0.82rem;font-weight:800;color:var(--emerald);">
+                  Selected Seed: <span id="active-selected-seed-label">None</span>
+                </span>
+                <span style="font-size:0.75rem;color:var(--ink-muted);">Stays selected until changed or planted.</span>
+              </div>
+              <div id="garden-seed-selector-chips" class="seed-chip-row"></div>
+            </div>
+
+            <div id="garden-plots-grid" class="garden-grid"></div>
+          </div>
+        </div>
+
+        <div class="surface-card section-gap">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+            <h3 style="margin:0;font-size:1.06rem;font-weight:800;">Botanical Seed Index</h3>
+            <span id="seed-index-progress" class="badge badge-green">0 / 7 Discovered</span>
+          </div>
+          <div id="seed-index-grid" class="cards-grid-3"></div>
+        </div>
+      </section>
+
+      <!-- Profile Tab View -->
+      <section id="view-profile" class="hidden">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+            <button type="button" class="btn-secondary" data-nav="home">Back to Study</button>
+            <h2 style="margin:0;font-size:1.24rem;font-weight:800;">Scholar Profile</h2>
+          </div>
+          <span class="badge badge-green">Autosave Active</span>
+        </div>
+
+        <div class="surface-card" style="max-width:640px;">
+          <div style="margin-bottom:14px;">
+            <label for="profile-username-input" style="display:block;font-size:0.8rem;font-weight:700;margin-bottom:5px;">Scholar Name</label>
+            <input id="profile-username-input" type="text" class="input-field" placeholder="Enter your scholar name" />
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <label for="profile-email-input" style="display:block;font-size:0.8rem;font-weight:700;margin-bottom:5px;">Remembered Gmail / Email</label>
+            <input id="profile-email-input" type="email" class="input-field" placeholder="scholar@gmail.com" />
+          </div>
+
+          <div id="profile-summary-stats" style="background:var(--bg-warm);border:1px solid var(--border-scholar);border-radius:14px;padding:12px 14px;margin-bottom:16px;font-size:0.84rem;color:var(--ink-muted);"></div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button id="btn-save-profile" type="button" class="btn-primary">Save Profile</button>
+            <button type="button" class="btn-secondary" data-action="export-save">Export Save (.json)</button>
+            <button type="button" class="btn-secondary" data-action="import-save">Import Save (.json)</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Branch Picker Modal -->
+  <div id="branch-picker-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span class="badge badge-green">Choose Study Branch</span>
+        <button id="btn-close-branch-picker" type="button" style="background:none;border:none;font-size:1.2rem;color:var(--ink-muted);">X</button>
+      </div>
+      <h3 id="branch-picker-title" style="margin:0 0 6px;font-size:1.18rem;font-weight:800;">Are you doing Nahv or Ṣarf?</h3>
+      <p id="branch-picker-sub" style="margin:0 0 16px;font-size:0.84rem;color:var(--ink-muted);">Choose Nahv or Ṣarf for this session.</p>
+      <div style="display:grid;gap:10px;">
+        <button type="button" class="choice-btn" data-branch="nahv" style="border-width:2px;">
+          <div style="font-weight:800;color:var(--emerald);">Nahv (Lessons 1–5)</div>
+          <div style="font-size:0.78rem;color:var(--ink-muted);margin-top:2px;">Branch of knowledge which describes the rules to compose the noun verb and letter together; compounds, plurals &amp; pronouns.</div>
+        </button>
+        <button type="button" class="choice-btn" data-branch="sarf" style="border-width:2px;">
+          <div style="font-weight:800;color:var(--gold);">Ṣarf (Lessons 1–5)</div>
+          <div style="font-size:0.78rem;color:var(--ink-muted);margin-top:2px;">Ṣarf &amp; Kalimah, Aqsām al-Fiʿl, Past Active/Passive &amp; Imperfect Active.</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google / Gmail Sign-In Modal -->
+  <div id="google-demo-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span class="badge badge-green">Google / Gmail Sign-In</span>
+        <button id="btn-close-google-modal-x" type="button" style="background:none;border:none;font-size:1.2rem;color:var(--ink-muted);">X</button>
+      </div>
+      <h3 style="margin:0 0 6px;font-size:1.15rem;font-weight:800;">Continue with Google / Gmail</h3>
+      <p style="margin:0 0 14px;font-size:0.84rem;color:var(--ink-muted);">Enter your Gmail address and password (minimum 4 characters) to sign in.</p>
+      <form id="google-demo-form" novalidate>
+        <div style="margin-bottom:12px;">
+          <label for="google-demo-email" style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">Gmail Address *</label>
+          <input id="google-demo-email" type="email" class="input-field" placeholder="scholar@gmail.com" autocomplete="email" required />
+        </div>
+        <div style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+            <label for="google-demo-password" style="font-size:0.78rem;font-weight:700;">Password (Required • Min 4 chars) *</label>
+            <button id="btn-toggle-gmail-pwd" type="button" style="background:none;border:none;color:var(--emerald);font-size:0.74rem;font-weight:800;padding:0;">Show</button>
+          </div>
+          <input id="google-demo-password" type="password" class="input-field" placeholder="Enter your password (min 4 characters)" autocomplete="current-password" required />
+        </div>
+        <div id="google-modal-error" class="alert-err hidden" role="alert"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+          <button id="btn-close-google-modal-cancel" type="button" class="btn-secondary">Cancel</button>
+          <button type="submit" class="btn-primary">Continue</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY_MAIN = "al_mizan_quest_state_v11";
+    const STORAGE_KEY_LEGACY_MAIN = "al_mizan_quest_state_v10";
+    const STORAGE_KEY_EMAIL_VAULT = "al_mizan_quest_per_email_vault_v2";
+    const STORAGE_KEY_LEGACY_EMAIL_VAULT = "al_mizan_quest_per_email_vault_v1";
+    const STORAGE_KEY_PASSWORD_VAULT = "al_mizan_quest_password_vault_v2";
+    const STORAGE_KEY_LEGACY_PASSWORD_VAULT = "al_mizan_quest_password_vault_v1";
+    const STORAGE_KEY_REMEMBERED_EMAILS = "al_mizan_quest_remembered_emails_v2";
+    const STORAGE_KEY_LEGACY_REMEMBERED_EMAILS = "al_mizan_quest_remembered_emails_v1";
+    const STORAGE_KEY_SAVE_SLOTS = "al_mizan_quest_save_slots_v2";
+    const STORAGE_KEY_LEGACY_SAVE_SLOTS = "al_mizan_quest_save_slots_v1";
+    const STORAGE_KEY_LAST_EMAIL = "al_mizan_quest_last_email_v2";
+    const STORAGE_KEY_LEGACY_LAST_EMAIL = "al_mizan_quest_last_active_email_v1";
+    const memStore = {};
+    let isBooted = false;
+
+    function writeStore(key, val) {
+      memStore[key] = val;
+      try { localStorage.setItem(key, val); } catch (_) {}
+      try { sessionStorage.setItem(key, val); } catch (_) {}
+    }
+
+    function readStore(key) {
+      try {
+        const ls = localStorage.getItem(key);
+        if (ls) return ls;
+      } catch (_) {}
+      try {
+        const ss = sessionStorage.getItem(key);
+        if (ss) return ss;
+      } catch (_) {}
+      return memStore[key] || null;
+    }
+
+    function readStoreWithLegacy(primaryKey, legacyKey) {
+      return readStore(primaryKey) || (legacyKey ? readStore(legacyKey) : null);
+    }
+
+    function parseJsonSafe(raw, fallback) {
+      if (!raw) return fallback;
+      try { return JSON.parse(raw); } catch (_) { return fallback; }
+    }
+
+    function normEmail(raw) {
+      return String(raw || "").trim().toLowerCase();
+    }
+
+    function hashPassword(email, pwd) {
+      const str = normEmail(email) + "::almizan::" + String(pwd || "");
+      let h1 = 2166136261;
+      let h2 = 16777619;
+      for (let i = 0; i < str.length; i++) {
+        const c = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 16777619);
+        h2 = Math.imul(h2 ^ (c + i * 13), 2166136261);
+      }
+      return (h1 >>> 0).toString(16) + "_" + (h2 >>> 0).toString(16);
+    }
+
+    const NAHV_UNITS = [
+      {
+        id: "nahv-1",
+        title: "Lesson 1 (pp. 9–10)",
+        heading: "Definition of Nahv & Kalimah Divisions (Ism, Fiʿl, Ḥarf)",
+        points: [
+          "Nahv: branch of knowledge which describes the rules to compose the noun verb and letter together.",
+          "Kalimah (كَلِمَة — single meaningful word): Divided into three parts: Ism (اِسْم — noun, indicates a meaning by itself without tense, e.g. رَجُلٌ), Fiʿl (فِعْل — verb, indicates a meaning with one of the three tenses, e.g. ضَرَبَ), and Ḥarf (حَرْف — particle, indicates a meaning only when joined with another word, e.g. فِي)."
+        ],
+        exampleAr: "اِسْم (رَجُلٌ) • فِعْل (ضَرَبَ) • حَرْف (فِي)",
+        exampleEn: "Lesson 1 (pp. 9–10): Definition of Nahv and the three divisions of Kalimah.",
+        tableRows: [
+          ["Division (pp. 9–10)", "Tense Indicator", "Textbook Example"],
+          ["اِسْم (Ism)", "No tense", "رَجُلٌ"],
+          ["فِعْل (Fiʿl)", "Past, Present, or Future", "ضَرَبَ"],
+          ["حَرْف (Ḥarf)", "Needs another word", "فِي"]
+        ]
+      },
+      {
+        id: "nahv-2",
+        title: "Lesson 2 (pp. 11–18)",
+        heading: "Mufrad & Murakkab (Tāmm vs. Nāqis)",
+        points: [
+          "Mufrad (مُفْرَد — single word): A single word conveying one meaning, such as زَيْدٌ.",
+          "Murakkab (مُرَكَّب — compound of two or more words): Divided into Murakkab Tāmm (مُرَكَّب تَامّ — complete compound conveying a full statement/meaning, e.g. زَيْدٌ عَالِمٌ 'Zayd is knowledgeable') and Murakkab Nāqis (مُرَكَّب نَاقِص — incomplete compound not conveying a complete statement on its own, e.g. رَسُولُ اللهِ 'The Messenger of Allah')."
+        ],
+        exampleAr: "زَيْدٌ عَالِمٌ (مُرَكَّب تَامّ) • رَسُولُ اللهِ (مُرَكَّب نَاقِص)",
+        exampleEn: "Lesson 2 (pp. 11–18): Complete compound (Murakkab Tāmm) vs. incomplete compound (Murakkab Nāqis)."
+      },
+      {
+        id: "nahv-3",
+        title: "Lesson 3 (p. 21)",
+        heading: "Wāḥid / Mufrad, Tathniyah, Jamʿ Sālim, Jamʿ Mukassar & Jamʿ al-Qillah",
+        points: [
+          "Wāḥid / Mufrad (Singular): Denotes one, e.g. عَالِمٌ.",
+          "Tathniyah (Dual): Denotes two by suffixing ـَانِ to the singular, e.g. عَالِمَانِ.",
+          "Jamʿ Sālim (Sound Plural): Preserves the singular structure with ـُونَ (e.g. عَالِمُونَ) and ـَاتٌ in exchange of ة (e.g. عَالِمَاتٌ).",
+          "Jamʿ Mukassar (Broken Plural): Alters the internal pattern of the singular, e.g. رَجُلٌ ← رِجَالٌ.",
+          "Jamʿ al-Qillah (Plural of Fewness — 3 to 10): Four measures listed on page 21: أَفْعُلٌ، أَفْعَالٌ، أَفْعِلَةٌ، فِعْلَةٌ (e.g. أَشْهُرٌ، أَوْقَاتٌ، أَطْعِمَةٌ، غِلْمَةٌ)."
+        ],
+        exampleAr: "عَالِمٌ • عَالِمَانِ • عَالِمُونَ • عَالِمَاتٌ • رِجَالٌ • أَفْعُلٌ، أَفْعَالٌ، أَفْعِلَةٌ، فِعْلَةٌ",
+        exampleEn: "Lesson 3 (p. 21): Singular, Dual, Sound/Broken Plurals, and the four measures of Jamʿ al-Qillah.",
+        tableRows: [
+          ["Category (p. 21)", "Pattern / Suffix", "Textbook Example"],
+          ["Wāḥid / Mufrad", "Singular", "عَالِمٌ"],
+          ["Tathniyah", "+ ـَانِ", "عَالِمَانِ"],
+          ["Jamʿ Sālim", "+ ـُونَ / ـَاتٌ", "عَالِمُونَ / عَالِمَاتٌ"],
+          ["Jamʿ al-Qillah", "أَفْعُلٌ، أَفْعَالٌ، أَفْعِلَةٌ، فِعْلَةٌ", "أَشْهُرٌ، أَوْقَاتٌ، أَطْعِمَةٌ، غِلْمَةٌ"]
+        ]
+      },
+      {
+        id: "nahv-4",
+        title: "Lesson 4 (p. 25)",
+        heading: "Jamʿ al-Jamʿ, Jamʿ Muntahā al-Jumūʿ & Page 25 Exercise",
+        points: [
+          "Jamʿ al-Jamʿ (جَمْعُ الْجَمْعِ — The Plural of Plural or Secondary Plural): (1) أَقَاوِيلُ from أَقْوَالٌ (from قَوْلٌ, a speech or a saying); (2) أَمَاكِنُ from أَمْكِنَةٌ (from مَكَانٌ, a place).",
+          "Jamʿ Muntahā al-Jumūʿ (جَمْعُ مُنْتَهَى الْجُمُوعِ — The Final Plural): A plural which cannot be formed into a secondary plural. It has five measures: 1) مَفَاعِلُ e.g. مَسَاجِدُ (mosques), 2) فَوَاعِلُ e.g. جَوَانِبُ (sides), 3) فَعَائِلُ e.g. رَسَائِلُ (letters), 4) فَعَالٍ e.g. لَيَالٍ (nights), 5) مَفَاعِيلُ e.g. مَفَاتِيحُ (keys).",
+          "Page 25 Exercise (Singular, Dual & Plural in Qur'anic verses): (1) الرُّسُلُ — Plural; (2) شُعُوبًا — Plural, قَبَائِلَ — Plural; (3) عَاكِفُونَ — Plural, الْمَسَاجِدِ — Plural; (4) جَنَّتَانِ — Dual; (5) مُسْلِمَاتٍ، مُؤْمِنَاتٍ، قَانِتَاتٍ، تَائِبَاتٍ — Plural (Feminine)."
+        ],
+        exampleAr: "أَقَاوِيلُ • أَمَاكِنُ • مَسَاجِدُ • جَوَانِبُ • رَسَائِلُ • لَيَالٍ • مَفَاتِيحُ",
+        exampleEn: "Page 25: Secondary Plural (Jamʿ al-Jamʿ), Final Plural (5 measures), and Exercise answers.",
+        tableRows: [
+          ["Measure (p. 25)", "Example", "Meaning"],
+          ["1) مَفَاعِلُ", "مَسَاجِدُ", "mosques"],
+          ["2) فَوَاعِلُ", "جَوَانِبُ", "sides"],
+          ["3) فَعَائِلُ", "رَسَائِلُ", "letters"],
+          ["4) فَعَالٍ", "لَيَالٍ", "nights"],
+          ["5) مَفَاعِيلُ", "مَفَاتِيحُ", "keys"]
+        ]
+      },
+      {
+        id: "nahv-5",
+        title: "Lesson 5 (pp. 31–39)",
+        heading: "Lesson No. 5: اَلضَّمِيرُ (Addhameer — The Personal Pronoun)",
+        points: [
+          "اَلضَّمِيرُ (The Personal Pronoun): A proper noun denoting the person speaking, spoken to, or spoken of. Two kinds: (1) اَلضَّمِيرُ الْبَارِزُ (The Apparent Pronoun — visible in words, e.g. تُ in ضَرَبْتُ 'I struck'); (2) اَلضَّمِيرُ الْمُسْتَتِرُ (The Hidden Pronoun — not visible in words, e.g. هُوَ in ضَرَبَ 'He struck').",
+          "Two types of Apparent Pronoun: (1) اَلضَّمِيرُ الْمُنْفَصِلُ (The Detached Pronoun — spoken separately) and (2) اَلضَّمِيرُ الْمُتَّصِلُ (The Attached Pronoun — spoken with another word).",
+          "Detached Pronouns (p. 33): (1) اَلضَّمِيرُ الْمَرْفُوعُ الْمُنْفَصِلُ (Nominative Detached — appears as الْمُبْتَدَأ): هُوَ، هُمَا، هُمْ | هِيَ، هُمَا، هُنَّ | أَنْتَ، أَنْتُمَا، أَنْتُمْ | أَنْتِ، أَنْتُمَا، أَنْتُنَّ | أَنَا، نَحْنُ. (2) اَلضَّمِيرُ الْمَنْصُوبُ الْمُنْفَصِلُ (Accusative Detached — appears as object): إِيَّاهُ، إِيَّاهُمَا، إِيَّاهُمْ | إِيَّاهَا، إِيَّاهُمَا، إِيَّاهُنَّ | إِيَّاكَ، إِيَّاكُمَا، إِيَّاكُمْ | إِيَّاكِ، إِيَّاكُمَا، إِيَّاكُنَّ | إِيَّايَ، إِيَّانَا.",
+          "Attached Pronouns (pp. 33–35): (1) اَلضَّمِيرُ الْمَرْفُوعُ الْمُتَّصِلُ (Nominative Attached — subject with verbs): نُونُ جَمْعِ مُؤَنَّثٍ، وَاوُ جَمْعٍ، أَلِفُ تَثْنِيَةٍ، يَاءُ الْمُخَاطَبَةِ، and نَا، تُ، تُنَّ، تِ، تُمْ، تُمَا، تَ. (2) اَلضَّمِيرُ الْمَنْصُوبُ الْمُتَّصِلُ (Accusative Attached — object with verbs): ضَرَبَهُ، ضَرَبَهُمَا، ضَرَبَهُمْ، ضَرَبَهَا، ضَرَبَهُمَا، ضَرَبَهُنَّ، ضَرَبَكَ، ضَرَبَكُمَا، ضَرَبَكُمْ، ضَرَبَكِ، ضَرَبَكُمَا، ضَرَبَكُنَّ، ضَرَبَنِي، ضَرَبَنَا. (3) اَلضَّمِيرُ الْمَجْرُورُ الْمُتَّصِلُ (Genitive Attached): after الْمُضَاف (كِتَابُهُ...كِتَابِي، كِتَابُنَا) and after حَرْفُ جَرٍّ (لَهُ...لِي، لَنَا).",
+          "Other types of اَلضَّمِيرُ (pp. 35–37): (1) ضَمِيرُ الْفَصْلِ (Pronoun of Separation — nominative detached pronoun placed between الْمُبْتَدَأ and الْخَبَر when both are proper nouns or الْخَبَر is comparative, showing it is خَبَر not صِفَة: اَللهُ هُوَ الْحَيُّ الْقَيُّومُ؛ زَيْدٌ هُوَ أَفْضَلُ مِنْ بَكْرٍ). (2) ضَمِيرُ الشَّأْنِ (Pronoun of the circumstance — masculine 3rd-person pronoun at sentence start with no prior مَرْجِع explained by the following sentence: قُلْ هُوَ اللهُ أَحَدٌ). (3) ضَمِيرُ الْقِصَّةِ (Pronoun of the story — feminine 3rd-person pronoun at sentence start explained by the following sentence: هِيَ الْبِنْتُ مُجْتَهِدَةٌ).",
+          "Some Additional Rules (pp. 37–39): (1) Pronoun هُ: pronounced هُ after vowelless letter (مِنْهُ، اِضْرِبْهُ) or مَضْمُوم/مَفْتُوح (كِتَابُهُ، ضَرَبَهُ); pronounced هِ after vowelless ي (فِيهِ، عَلَيْهِ) or مَكْسُور (فِي كِتَابِهِ، بِهِ). (2) هُمَا، هُمْ، هُنَّ: ه becomes مَكْسُور after vowelless ي or genitive letter (عَلَيْهِمَا، عَلَيْهِمْ، عَلَيْهِنَّ، بِهِمَا، بِهِمْ، بِهِنَّ، فِي كِتَابِهِمَا، فِي كِتَابِهِمْ، فِي كِتَابِهِنَّ). (3) تُمْ، هُمْ، كُمْ: when a pronoun follows, a و with preceding ḍammah is suffixed (قَتَلْتُمُوهُ). (4) نُونُ الْوِقَايَةِ (The Guarding Noon): occurs between verb and يَاءُ الْمُتَكَلِّمِ to prevent the verb's final vowel from كَسْرَة (عَلَّمَنِي)."
+        ],
+        exampleAr: "ضَرَبْتُ (بَارِز) • ضَرَبَ (مُسْتَتِر) • اَللهُ هُوَ الْحَيُّ الْقَيُّومُ • قُلْ هُوَ اللهُ أَحَدٌ • قَتَلْتُمُوهُ • عَلَّمَنِي",
+        exampleEn: "Lesson No. 5 (pp. 31–39): Complete taxonomy of اَلضَّمِيرُ and Rules (1)–(4).",
+        tableRows: [
+          ["Person & Gender (p. 33)", "Marfūʿ Munfaṣil (S / D / P)", "Manṣūb Munfaṣil (S / D / P)"],
+          ["Masculine 3rd Person", "هُوَ / هُمَا / هُمْ", "إِيَّاهُ / إِيَّاهُمَا / إِيَّاهُمْ"],
+          ["Feminine 3rd Person", "هِيَ / هُمَا / هُنَّ", "إِيَّاهَا / إِيَّاهُمَا / إِيَّاهُنَّ"],
+          ["Masculine 2nd Person", "أَنْتَ / أَنْتُمَا / أَنْتُمْ", "إِيَّاكَ / إِيَّاكُمَا / إِيَّاكُمْ"],
+          ["Feminine 2nd Person", "أَنْتِ / أَنْتُمَا / أَنْتُنَّ", "إِيَّاكِ / إِيَّاكُمَا / إِيَّاكُنَّ"],
+          ["Unisex 1st Person", "أَنَا / نَحْنُ / نَحْنُ", "إِيَّايَ / إِيَّانَا / إِيَّانَا"]
+        ]
+      }
+    ];
+
+    const SARF_UNITS = [
+      {
+        id: "sarf-1",
+        title: "Lesson 1 (p. 19)",
+        heading: "Definition & Purpose of Ṣarf and Kinds of Kalimah",
+        points: [
+          "Ṣarf (صَرْف): Deals with the origin and history of words and the rules for their formation and derivation.",
+          "Purpose of Ṣarf: Helps a student pronounce Arabic words properly and recognize how verb and noun forms derive from roots.",
+          "Three kinds of Kalimah (كَلِمَة): (1) Ism (اِسْم — noun, e.g. كِتَابٌ); (2) Fiʿl (فِعْل — verb, e.g. كَتَبَ); (3) Ḥarf (حَرْف — particle, e.g. فِي)."
+        ],
+        exampleAr: "كَلِمَة: اِسْم (كِتَابٌ) • فِعْل (كَتَبَ) • حَرْف (فِي)",
+        exampleEn: "Lesson 1 (p. 19): Definition of Ṣarf and the three divisions of Kalimah.",
+        tableRows: [
+          ["Kind of Kalimah", "Arabic Term", "Textbook Example"],
+          ["Noun", "اِسْم (Ism)", "كِتَابٌ"],
+          ["Verb", "فِعْل (Fiʿl)", "كَتَبَ"],
+          ["Particle", "حَرْف (Ḥarf)", "فِي"]
+        ]
+      },
+      {
+        id: "sarf-2",
+        title: "Lesson 2 (p. 21)",
+        heading: "Aqsām al-Fiʿl (Divisions of the Verb) & Al-Ṣarf Al-Kabīr",
+        points: [
+          "Al-Fiʿl al-Lāzim (اَلْفِعْلُ اللَّازِمُ — Intransitive Verb): Completed by the subject alone without needing a direct object, e.g. ذَهَبَ الْوَلَدُ (The boy went).",
+          "Al-Fiʿl al-Mutaʿaddī (اَلْفِعْلُ الْمُتَعَدِّي — Transitive Verb): Requires a direct object to complete its sense, e.g. قَتَلَ الْكَلْبُ الْقِطَّ (The dog killed the cat).",
+          "Al-Maʿrūf (اَلْمَعْرُوفُ — Active Voice, subject known) vs. Al-Majhūl (اَلْمَجْهُولُ — Passive Voice, subject omitted, e.g. قُتِلَ الْقِطُّ 'The cat was killed').",
+          "Al-Ṣarf al-Kabīr (اَلصَّرْفُ الْكَبِيرُ): Consists of fourteen forms (14 Seeghahs — صِيَغ) covering 3rd, 2nd, and 1st persons across masculine/feminine and singular/dual/plural."
+        ],
+        exampleAr: "ذَهَبَ الْوَلَدُ (لَازِم) • قَتَلَ الْكَلْبُ الْقِطَّ (مُتَعَدٍّ) • قُتِلَ الْقِطُّ (مَجْهُول)",
+        exampleEn: "Lesson 2 (p. 21): Intransitive, transitive, active/passive verbs, and the 14 Seeghahs of Al-Ṣarf al-Kabīr.",
+        tableRows: [
+          ["Category (p. 21)", "Arabic Term", "Example"],
+          ["Intransitive", "اَلْفِعْلُ اللَّازِمُ", "ذَهَبَ الْوَلَدُ"],
+          ["Transitive", "اَلْفِعْلُ الْمُتَعَدِّي", "قَتَلَ الْكَلْبُ الْقِطَّ"],
+          ["Passive", "اَلْمَجْهُولُ", "قُتِلَ الْقِطُّ"]
+        ]
+      },
+      {
+        id: "sarf-3",
+        title: "Lesson 3 (pp. 23–27)",
+        heading: "Al-Fiʿl Al-Māḍī Al-Maʿrūf (The Active Past Tense)",
+        points: [
+          "Three Radical Letters (اَلْحُرُوفُ الْأَصْلِيَّةُ): The 1st radical is called Faa (فَاءُ الْكَلِمَةِ), the 2nd is Ain (عَيْنُ الْكَلِمَةِ), and the 3rd is Laam (لَامُ الْكَلِمَةِ).",
+          "Vowel of the Ain radical in triliteral Past Active verbs: Fatḥah as in ضَرَبَ (he struck), Kasrah as in سَمِعَ (he heard), or Ḍammah as in كَرُمَ (he was noble).",
+          "Full 14-Seeghah paradigm of ضَرَبَ (p. 25): ضَرَبَ، ضَرَبَا، ضَرَبُوا | ضَرَبَتْ، ضَرَبَتَا، ضَرَبْنَ | ضَرَبْتَ، ضَرَبْتُمَا، ضَرَبْتُمْ | ضَرَبْتِ، ضَرَبْتُمَا، ضَرَبْتُنَّ | ضَرَبْتُ، ضَرَبْنَا."
+        ],
+        exampleAr: "ضَرَبَ • سَمِعَ • كَرُمَ  |  ضَرَبَ، ضَرَبَا، ضَرَبُوا ... ضَرَبْتُ، ضَرَبْنَا",
+        exampleEn: "Lesson 3 (pp. 23–27): Faa, Ain, and Laam radicals and the 14-form Past Active paradigm.",
+        tableRows: [
+          ["Person / Gender", "Singular (وَاحِد)", "Dual (تَثْنِيَة)", "Plural (جَمْع)"],
+          ["3rd Masc. (غَائِب)", "ضَرَبَ", "ضَرَبَا", "ضَرَبُوا"],
+          ["3rd Fem. (غَائِبَة)", "ضَرَبَتْ", "ضَرَبَتَا", "ضَرَبْنَ"],
+          ["2nd Masc. (مُخَاطَب)", "ضَرَبْتَ", "ضَرَبْتُمَا", "ضَرَبْتُمْ"],
+          ["2nd Fem. (مُخَاطَبَة)", "ضَرَبْتِ", "ضَرَبْتُمَا", "ضَرَبْتُنَّ"],
+          ["1st Person (مُتَكَلِّم)", "ضَرَبْتُ", "ضَرَبْنَا", "ضَرَبْنَا"]
+        ]
+      },
+      {
+        id: "sarf-4",
+        title: "Lesson 4 (pp. 29–31)",
+        heading: "Al-Fiʿl Al-Māḍī Al-Majhūl (The Passive Past Tense)",
+        points: [
+          "Formation of Past Passive (p. 29): Formed from the Active Past by placing Ḍammah on the Faa radical and Kasrah under the Ain radical, e.g. ضَرَبَ becomes ضُرِبَ (he was struck).",
+          "Passive from an Intransitive Verb (p. 29): Formed using a preposition with a pronoun, e.g. ذُهِبَ بِهِ (he was taken / gone with).",
+          "Negative Past (p. 31): Placing مَا before the Past tense negates it in both Active (مَا ضَرَبَ — he did not strike) and Passive (مَا ضُرِبَ — he was not struck)."
+        ],
+        exampleAr: "ضَرَبَ ← ضُرِبَ • ذُهِبَ بِهِ • مَا ضَرَبَ • مَا ضُرِبَ",
+        exampleEn: "Lesson 4 (pp. 29–31): Forming Past Passive with Ḍammah and Kasrah, intransitive passive, and negation with مَا.",
+        tableRows: [
+          ["Form", "Active (مَعْرُوف)", "Passive (مَجْهُول)"],
+          ["Affirmative (3rd Masc. Sg.)", "ضَرَبَ", "ضُرِبَ"],
+          ["Intransitive Passive", "ذَهَبَ", "ذُهِبَ بِهِ"],
+          ["Negative with مَا", "مَا ضَرَبَ", "مَا ضُرِبَ"]
+        ]
+      },
+      {
+        id: "sarf-5",
+        title: "Lesson 5 (pp. 33–37)",
+        heading: "Al-Fiʿl Al-Muḍāriʿ Al-Maʿrūf (The Active Imperfect Tense)",
+        points: [
+          "Formation (p. 33): Made by prefixing one of the four letters of أَتَيْنَ (أ ، ت ، ي ، ن) before the Past tense, giving a vowelless state (sukūn) to the Faa radical and Ḍammah to the Laam radical, e.g. يَضْرِبُ (he strikes / will strike).",
+          "Rule 1 (p. 35 — Noon Iʿrābiyyah vs. Feminine Plural Noon): Seven forms end with نُونُ الْإِعْرَابِ (the 4 duals, 2 masculine plurals, and 2nd-person feminine singular تَضْرِبِينَ), whereas the two feminine plurals (يَضْرِبْنَ، تَضْرِبْنَ) end with the immutable Nominative Pronoun نُون.",
+          "Rule 2 (p. 35 — Ain Vowel Variation): The Ain radical in Muḍāriʿ may carry Ḍammah (يَنْصُرُ), Fatḥah (يَشْرَبُ), or Kasrah (يَغْسِلُ).",
+          "Rule 3 (p. 35 — Future & Emphasis Prefixes): Adding لَـ (لَيَضْرِبُ — surely he strikes/will strike), سَـ (سَيَضْرِبُ — he will soon strike), or سَوْفَ (سَوْفَ يَضْرِبُ — he will strike)."
+        ],
+        exampleAr: "أَتَيْنَ: يَضْرِبُ، تَضْرِبُ، أَضْرِبُ، نَضْرِبُ • يَنْصُرُ • يَشْرَبُ • يَغْسِلُ • لَيَضْرِبُ • سَيَضْرِبُ • سَوْفَ يَضْرِبُ",
+        exampleEn: "Lesson 5 (pp. 33–37): Imperfect prefixes (أَتَيْنَ), Noon Iʿrābiyyah, Ain vowels, and future/emphasis particles.",
+        tableRows: [
+          ["Person / Gender", "Singular (وَاحِد)", "Dual (تَثْنِيَة)", "Plural (جَمْع)"],
+          ["3rd Masc. (غَائِب)", "يَضْرِبُ", "يَضْرِبَانِ", "يَضْرِبُونَ"],
+          ["3rd Fem. (غَائِبَة)", "تَضْرِبُ", "تَضْرِبَانِ", "يَضْرِبْنَ"],
+          ["2nd Masc. (مُخَاطَب)", "تَضْرِبُ", "تَضْرِبَانِ", "تَضْرِبُونَ"],
+          ["2nd Fem. (مُخَاطَبَة)", "تَضْرِبِينَ", "تَضْرِبَانِ", "تَضْرِبْنَ"],
+          ["1st Person (مُتَكَلِّم)", "أَضْرِبُ", "نَضْرِبُ", "نَضْرِبُ"]
+        ]
+      }
+    ];
+
+    const NAHV_FLASHCARDS = [
+      {
+        id: "nfc1",
+        unit: "Lesson 1 (pp. 9–10)",
+        arabic: "اِسْم (رَجُلٌ) • فِعْل (ضَرَبَ) • حَرْف (فِي)",
+        frontTitle: "Definition of Nahv & Kalimah",
+        frontSub: "Lesson 1 (pp. 9–10)",
+        backMeaning: "Nahv: branch of knowledge which describes the rules to compose the noun verb and letter together; Kalimah is Ism, Fiʿl, or Ḥarf.",
+        backNote: "Lessons 1–5 (pp. 9–39).",
+        provePrompt: "What is Nahv in Lesson 1?",
+        proveOptions: [
+          "Branch of knowledge which describes the rules to compose the noun verb and letter together",
+          "Conjugating past passive verbs with Dhammah and Kasrah",
+          "Adding بِهِ after an intransitive verb"
+        ],
+        proveAnswer: 0
+      },
+      {
+        id: "nfc2",
+        unit: "Lesson 2 (pp. 11–18)",
+        arabic: "زَيْدٌ عَالِمٌ",
+        frontTitle: "Murakkab Tāmm",
+        frontSub: "Lesson 2 Example",
+        backMeaning: "زَيْدٌ عَالِمٌ is the example of Murakkab Tāmm (complete compound) in Lesson 2.",
+        backNote: "Contrasted with Murakkab Nāqis (رَسُولُ اللهِ).",
+        provePrompt: "Which example represents Murakkab Tāmm?",
+        proveOptions: ["زَيْدٌ عَالِمٌ", "رَسُولُ اللهِ", "مَسَاجِدُ"],
+        proveAnswer: 0
+      },
+      {
+        id: "nfc3",
+        unit: "Lesson 2 (pp. 11–18)",
+        arabic: "رَسُولُ اللهِ",
+        frontTitle: "Murakkab Nāqis",
+        frontSub: "Lesson 2 Example",
+        backMeaning: "رَسُولُ اللهِ is the example of Murakkab Nāqis (incomplete compound) in Lesson 2.",
+        backNote: "Paired with Murakkab Tāmm (زَيْدٌ عَالِمٌ).",
+        provePrompt: "Which example from Lesson 2 is Murakkab Nāqis?",
+        proveOptions: ["رَسُولُ اللهِ", "زَيْدٌ عَالِمٌ", "عَالِمَانِ"],
+        proveAnswer: 0
+      },
+      {
+        id: "nfc4",
+        unit: "Lesson 3 (p. 21)",
+        arabic: "عَالِمَانِ • عَالِمُونَ • عَالِمَاتٌ",
+        frontTitle: "Tathniyah & Jamʿ Sālim",
+        frontSub: "Page 21",
+        backMeaning: "Tathniyah adds ـَانِ (عَالِمَانِ); Jamʿ Sālim uses ـُونَ (عَالِمُونَ) and ـَاتٌ replacing ة (عَالِمَاتٌ).",
+        backNote: "Lesson 3 (p. 21).",
+        provePrompt: "What suffix forms Tathniyah on page 21?",
+        proveOptions: ["ـَانِ (عَالِمَانِ)", "ـَاتٌ", "ـُونَ"],
+        proveAnswer: 0
+      },
+      {
+        id: "nfc5",
+        unit: "Lesson 4 (p. 25)",
+        arabic: "مَسَاجِدُ • جَوَانِبُ • رَسَائِلُ • لَيَالٍ • مَفَاتِيحُ",
+        frontTitle: "Jamʿ Muntahā al-Jumūʿ",
+        frontSub: "Page 25",
+        backMeaning: "Five final plural measures: مَفَاعِلُ، فَوَاعِلُ، فَعَائِلُ، فَعَالٍ، مَفَاعِيلُ.",
+        backNote: "Secondary plurals include أَقَاوِيلُ and أَمَاكِنُ.",
+        provePrompt: "Which set lists the five Final Plural measures on page 25?",
+        proveOptions: ["مَفَاعِلُ، فَوَاعِلُ، فَعَائِلُ، فَعَالٍ، مَفَاعِيلُ", "هُوَ، هُمَا، هُمْ", "كَتَبَ، ضَرَبَ"],
+        proveAnswer: 0
+      },
+      {
+        id: "nfc6",
+        unit: "Lesson 5 (p. 31)",
+        arabic: "ضَرَبْتُ • ضَرَبَ",
+        frontTitle: "Apparent vs. Hidden Pronoun",
+        frontSub: "Page 31",
+        backMeaning: "اَلضَّمِيرُ الْبَارِزُ is visible (تُ in ضَرَبْتُ); اَلضَّمِيرُ الْمُسْتَتِرُ is hidden (هُوَ in ضَرَبَ).",
+        backNote: "Lesson 5 (p. 31).",
+        provePrompt: "Which pronoun is hidden in ضَرَبَ?",
+        proveOptions: ["هُوَ (اَلضَّمِيرُ الْمُسْتَتِرُ)", "تُ", "إِيَّاكَ"],
+        proveAnswer: 0
+      },
+      {
+        id: "nfc7",
+        unit: "Lesson 5 (p. 39)",
+        arabic: "عَلَّمَنِي • قَتَلْتُمُوهُ",
+        frontTitle: "نُونُ الْوِقَايَةِ & Rule 3",
+        frontSub: "Pages 37–39",
+        backMeaning: "نُونُ الْوِقَايَةِ protects the verb from كَسْرَة before يَاءُ الْمُتَكَلِّمِ (عَلَّمَنِي).",
+        backNote: "Rule 3 adds و before a following pronoun on تُمْ/هُمْ/كُمْ.",
+        provePrompt: "Why does نُونُ الْوِقَايَةِ appear in عَلَّمَنِي?",
+        proveOptions: ["To protect the verb from كَسْرَة before يَاءُ الْمُتَكَلِّمِ", "To make a dual noun", "To form an imperative"],
+        proveAnswer: 0
+      }
+    ];
+
+    const SARF_FLASHCARDS = [
+      {
+        id: "sfc1",
+        unit: "Lesson 1 (p. 19)",
+        arabic: "كِتَابٌ • كَتَبَ • فِي",
+        frontTitle: "Kinds of Kalimah",
+        frontSub: "Page 19",
+        backMeaning: "Three kinds of Kalimah: Ism (كِتَابٌ), Fiʿl (كَتَبَ), Ḥarf (فِي).",
+        backNote: "Ṣarf helps pronounce words properly.",
+        provePrompt: "What are the three kinds of Kalimah on page 19?",
+        proveOptions: ["Ism, Fiʿl, and Ḥarf", "Māḍī, Muḍāriʿ, and Amr", "Faa, Ain, and Laam"],
+        proveAnswer: 0
+      },
+      {
+        id: "sfc2",
+        unit: "Lesson 2 (p. 21)",
+        arabic: "ذَهَبَ الْوَلَدُ • قَتَلَ الْكَلْبُ الْقِطَّ",
+        frontTitle: "Intransitive vs. Transitive",
+        frontSub: "Page 21",
+        backMeaning: "ذَهَبَ الْوَلَدُ is intransitive (Lāzim); قَتَلَ الْكَلْبُ الْقِطَّ is transitive (Mutaʿaddī).",
+        backNote: "Al-Ṣarf al-Kabīr has 14 forms (Seeghahs).",
+        provePrompt: "How many Seeghahs are in Al-Ṣarf al-Kabīr?",
+        proveOptions: ["14 forms", "5 forms", "3 forms"],
+        proveAnswer: 0
+      },
+      {
+        id: "sfc3",
+        unit: "Lesson 3 (p. 23)",
+        arabic: "ضَرَبَ • سَمِعَ • كَرُمَ",
+        frontTitle: "Three Radical Letters",
+        frontSub: "Page 23",
+        backMeaning: "Radicals are Faa (1st), Ain (2nd), and Laam (3rd).",
+        backNote: "Ain can take Fatḥah, Kasrah, or Ḍammah.",
+        provePrompt: "What are the three radicals in order?",
+        proveOptions: ["Faa, Ain, and Laam", "Ism, Fiʿl, and Ḥarf", "Singular, Dual, Plural"],
+        proveAnswer: 0
+      },
+      {
+        id: "sfc4",
+        unit: "Lesson 4 (p. 29)",
+        arabic: "ضُرِبَ • ذُهِبَ بِهِ",
+        frontTitle: "Past Passive",
+        frontSub: "Page 29",
+        backMeaning: "Past Passive puts Ḍammah on Faa and Kasrah under Ain (ضُرِبَ). Intransitive passive: ذُهِبَ بِهِ.",
+        backNote: "Negated with مَا (مَا ضَرَبَ، مَا ضُرِبَ).",
+        provePrompt: "Which example shows passive from an intransitive verb on page 29?",
+        proveOptions: ["ذُهِبَ بِهِ", "رِجَالٌ", "عَالِمَانِ"],
+        proveAnswer: 0
+      },
+      {
+        id: "sfc5",
+        unit: "Lesson 5 (p. 33)",
+        arabic: "يَضْرِبُ • لَيَضْرِبُ • سَيَضْرِبُ • سَوْفَ يَضْرِبُ",
+        frontTitle: "Active Imperfect (Muḍāriʿ)",
+        frontSub: "Pages 33–35",
+        backMeaning: "Formed with أ ، ت ، ي ، ن (أَتَيْنَ) before the Past tense, e.g. يَضْرِبُ.",
+        backNote: "Rule 3 shows لَيَضْرِبُ، سَيَضْرِبُ، سَوْفَ يَضْرِبُ.",
+        provePrompt: "Which letters form the prefixes of Muḍāriʿ on page 33?",
+        proveOptions: ["أ ، ت ، ي ، ن (أَتَيْنَ)", "ف ، ع ، ل", "و ، ا ، ي"],
+        proveAnswer: 0
+      }
+    ];
+
+    const NAHV_MCQ = [
+      {
+        id: "nm1",
+        topic: "Compounds & Plurals",
+        arabic: "زَيْدٌ عَالِمٌ • رَسُولُ اللهِ",
+        prompt: "Which example in Lesson 2 represents Murakkab Tāmm?",
+        options: ["زَيْدٌ عَالِمٌ", "رَسُولُ اللهِ", "لَيَالٍ"],
+        answer: "زَيْدٌ عَالِمٌ",
+        explain: "زَيْدٌ عَالِمٌ is paired with Murakkab Tāmm (complete compound) in Lesson 2."
+      },
+      {
+        id: "nm2",
+        topic: "Compounds & Plurals",
+        arabic: "رَسُولُ اللهِ",
+        prompt: "Which example in Lesson 2 represents Murakkab Nāqis?",
+        options: ["رَسُولُ اللهِ", "زَيْدٌ عَالِمٌ", "عَالِمَانِ"],
+        answer: "رَسُولُ اللهِ",
+        explain: "رَسُولُ اللهِ is paired with Murakkab Nāqis (incomplete compound) in Lesson 2."
+      },
+      {
+        id: "nm3",
+        topic: "Compounds & Plurals",
+        arabic: "مَسَاجِدُ • جَوَانِبُ • رَسَائِلُ • لَيَالٍ • مَفَاتِيحُ",
+        prompt: "Which five measures belong to Jamʿ Muntahā al-Jumūʿ on page 25?",
+        options: ["مَفَاعِلُ، فَوَاعِلُ، فَعَائِلُ، فَعَالٍ، مَفَاعِيلُ", "أَفْعُلٌ، أَفْعَالٌ، أَفْعِلَةٌ، فِعْلَةٌ", "هُوَ، هُمَا، هُمْ"],
+        answer: "مَفَاعِلُ، فَوَاعِلُ، فَعَائِلُ، فَعَالٍ، مَفَاعِيلُ",
+        explain: "Page 25 lists those exact five Final Plural measures."
+      },
+      {
+        id: "nm4",
+        topic: "Lesson 5 Pronouns",
+        arabic: "ضَرَبْتُ • ضَرَبَ",
+        prompt: "In Lesson 5 (p. 31), what is اَلضَّمِيرُ الْبَارِزُ?",
+        options: ["An apparent pronoun visible in words (e.g. تُ in ضَرَبْتُ)", "A hidden pronoun not visible in words", "A broken plural noun"],
+        answer: "An apparent pronoun visible in words (e.g. تُ in ضَرَبْتُ)",
+        explain: "Page 31 defines اَلضَّمِيرُ الْبَارِزُ as visible in words."
+      },
+      {
+        id: "nm5",
+        topic: "Lesson 5 Pronouns",
+        arabic: "عَلَّمَنِي",
+        prompt: "Why is نُونُ الْوِقَايَةِ used in عَلَّمَنِي (p. 39)?",
+        options: ["To prevent the verb's final vowel from taking كَسْرَة before يَاءُ الْمُتَكَلِّمِ", "To make a dual noun", "To form an imperative"],
+        answer: "To prevent the verb's final vowel from taking كَسْرَة before يَاءُ الْمُتَكَلِّمِ",
+        explain: "Rule 4 on page 39 explains نُونُ الْوِقَايَةِ before يَاءُ الْمُتَكَلِّمِ."
+      }
+    ];
+
+    const SARF_MCQ = [
+      {
+        id: "sm1",
+        topic: "Kalimah & Verbs",
+        arabic: "كِتَابٌ • كَتَبَ • فِي",
+        prompt: "What are the three kinds of Kalimah on page 19?",
+        options: ["Ism (اِسْم), Fiʿl (فِعْل), Ḥarf (حَرْف)", "Wāḥid, Tathniyah, Jamʿ", "Faa, Ain, Laam"],
+        answer: "Ism (اِسْم), Fiʿl (فِعْل), Ḥarf (حَرْف)",
+        explain: "Page 19 divides Kalimah into Ism, Fiʿl, and Ḥarf."
+      },
+      {
+        id: "sm2",
+        topic: "Kalimah & Verbs",
+        arabic: "ذَهَبَ الْوَلَدُ • قَتَلَ الْكَلْبُ الْقِطَّ",
+        prompt: "Which example is Al-Fiʿl al-Lāzim (intransitive) on page 21?",
+        options: ["ذَهَبَ الْوَلَدُ", "قَتَلَ الْكَلْبُ الْقِطَّ", "عَالِمَانِ"],
+        answer: "ذَهَبَ الْوَلَدُ",
+        explain: "ذَهَبَ الْوَلَدُ is the intransitive verb example on page 21."
+      },
+      {
+        id: "sm3",
+        topic: "Past & Imperfect",
+        arabic: "ضَرَبَ ← ضُرِبَ • ذُهِبَ بِهِ",
+        prompt: "Which example shows passive from an intransitive verb on page 29?",
+        options: ["ذُهِبَ بِهِ", "رِجَالٌ", "مَسَاجِدُ"],
+        answer: "ذُهِبَ بِهِ",
+        explain: "Page 29 gives ذُهِبَ بِهِ for passive from an intransitive verb."
+      },
+      {
+        id: "sm4",
+        topic: "Past & Imperfect",
+        arabic: "لَيَضْرِبُ • سَيَضْرِبُ • سَوْفَ يَضْرِبُ",
+        prompt: "Which forms appear in Lesson 5 Rule 3 on page 35?",
+        options: ["لَيَضْرِبُ، سَيَضْرِبُ، سَوْفَ يَضْرِبُ", "ذَهَبَ الْوَلَدُ، قَتَلَ الْكَلْبُ الْقِطَّ", "هُوَ، هُمَا، هُمْ"],
+        answer: "لَيَضْرِبُ، سَيَضْرِبُ، سَوْفَ يَضْرِبُ",
+        explain: "Lesson 5 Rule 3 on page 35 lists لَيَضْرِبُ، سَيَضْرِبُ، and سَوْفَ يَضْرِبُ."
+      }
+    ];
+
+    const MILESTONES = [
+      { level: 2, title: "Scribe's Inkwell", boostText: "+15% XP from study answers", xpMult: 1.15, coinMult: 1.0, seedBonus: 0, extraCanCharges: 0, claimCoins: 35, claimGems: 0 },
+      { level: 3, title: "Coin Minter's Seal", boostText: "+20% Coins & +2 can charges", xpMult: 1.15, coinMult: 1.2, seedBonus: 0, extraCanCharges: 2, claimCoins: 60, claimGems: 1 },
+      { level: 4, title: "Botanist's Lens", boostText: "+15% seed drop rate & +4 can charges", xpMult: 1.15, coinMult: 1.2, seedBonus: 0.15, extraCanCharges: 4, claimCoins: 90, claimGems: 1 },
+      { level: 5, title: "Master of the Mizan", boostText: "+25% XP, +30% Coins, +25% drop & +6 charges", xpMult: 1.25, coinMult: 1.3, seedBonus: 0.25, extraCanCharges: 6, claimCoins: 140, claimGems: 2 }
+    ];
+
+    const WATERING_CANS = [
+      { id: "can-tin", name: "Tin Can", maxCharges: 3, growthBonusSec: 15, priceCoins: 0, desc: "Starter can holding 3 charges (+15s growth per water)." },
+      { id: "can-copper", name: "Copper Can", maxCharges: 8, growthBonusSec: 22, priceCoins: 80, desc: "Holds 8 charges (+22s growth per water)." },
+      { id: "can-jade", name: "Jade Scholar Can", maxCharges: 16, growthBonusSec: 30, priceCoins: 175, desc: "Holds 16 charges (+30s growth per water)." },
+      { id: "can-gold", name: "Golden Mizan Can", maxCharges: 30, growthBonusSec: 40, priceCoins: 320, desc: "Holds 30 charges (+40s growth per water)." }
+    ];
+
+    const PLOT_HYDRATION_COOLDOWN_MS = 20000;
+    const WELL_FREE_COOLDOWN_MS = 60000;
+    const WELL_COIN_REFILL_COST = 15;
+
+    const SEED_CATALOG = [
+      { id: "seed-mint", name: "Wild Mint Sprout", color: "#22c55e", petal: "#86efac", rarity: "Common", rarityClass: "rarity-common", source: "Shop or Study Drops", shopPriceCoins: 20, growSeconds: 18, harvestCoins: 45, harvestXp: 25, desc: "Quick herb seed for garden plots." },
+      { id: "seed-olive", name: "Grove Olive Sapling", color: "#4d7c0f", petal: "#bef264", rarity: "Common", rarityClass: "rarity-common", source: "Shop or Study Drops", shopPriceCoins: 35, growSeconds: 26, harvestCoins: 75, harvestXp: 35, desc: "Olive sapling for steady plot care." },
+      { id: "seed-lotus", name: "Dew Lotus Bud", color: "#0ea5e9", petal: "#f9a8d4", rarity: "Rare", rarityClass: "rarity-rare", source: "Shop or Question Drops", shopPriceCoins: 65, growSeconds: 32, harvestCoins: 115, harvestXp: 55, desc: "Rare lotus seed from shop or study drops." },
+      { id: "seed-sunflower", name: "Solaris Bloom", color: "#eab308", petal: "#fde047", rarity: "Rare", rarityClass: "rarity-rare", source: "Question Drop", shopPriceCoins: null, growSeconds: 36, harvestCoins: 135, harvestXp: 65, desc: "Rare bloom earned from study questions." },
+      { id: "seed-orchid", name: "Velvet Orchid", color: "#9333ea", petal: "#d8b4fe", rarity: "Epic", rarityClass: "rarity-epic", source: "Shop or Question Drops", shopPriceCoins: 120, growSeconds: 42, harvestCoins: 190, harvestXp: 90, desc: "Epic blossom seed." },
+      { id: "seed-hibiscus", name: "Crimson Hibiscus", color: "#e11d48", petal: "#fda4af", rarity: "Epic", rarityClass: "rarity-epic", source: "Question Drop", shopPriceCoins: null, growSeconds: 46, harvestCoins: 215, harvestXp: 105, desc: "Epic flower earned from study questions." },
+      { id: "seed-mizan-rose", name: "Mizan Golden Rose", color: "#d97706", petal: "#fbbf24", rarity: "Mythic", rarityClass: "rarity-mythic", source: "Shop or Question Drops", shopPriceCoins: 210, growSeconds: 54, harvestCoins: 330, harvestXp: 160, desc: "Mythic golden rose seed." }
+    ];
+
+    const SHOP_CONSUMABLES = [
+      { id: "item-fertilizer", name: "Rich Compost", category: "booster", priceCoins: 30, desc: "Adds +20s growth to planted garden seeds." },
+      { id: "item-lantern", name: "Brass Garden Lantern", category: "decor", priceCoins: 50, desc: "Warm glowing pixel lantern in your garden." },
+      { id: "item-charm", name: "Scholar's Tasbih Charm", category: "booster", priceCoins: 70, desc: "Grants +25 bonus XP when used from Inventory." },
+      { id: "item-gem-shard", name: "Scholar Gem Shard", category: "booster", priceCoins: 110, desc: "Grants +1 Gem when used from Inventory." }
+    ];
+
+    function createDefaultPlots() {
+      return [
+        { id: 0, seedId: null, plantedAt: 0, bonusGrowthSec: 0, lastWateredAt: 0 },
+        { id: 1, seedId: null, plantedAt: 0, bonusGrowthSec: 0, lastWateredAt: 0 },
+        { id: 2, seedId: null, plantedAt: 0, bonusGrowthSec: 0, lastWateredAt: 0 },
+        { id: 3, seedId: null, plantedAt: 0, bonusGrowthSec: 0, lastWateredAt: 0 }
+      ];
+    }
+
+    function createDefaultState() {
+      return {
+        signedIn: false,
+        user: { name: "Scholar", email: "", provider: "guest" },
+        xp: 0,
+        coins: 120,
+        gems: 1,
+        streak: 1,
+        claimedMilestoneLevels: [],
+        activeTab: "home",
+        studyBranch: "nahv",
+        selectedNahvUnit: NAHV_UNITS[0].id,
+        selectedSarfUnit: SARF_UNITS[0].id,
+        selectedNahvTopic: "ALL",
+        selectedSarfTopic: "ALL",
+        fcIndexNahv: 0,
+        fcIndexSarf: 0,
+        fcVerifiedIds: [],
+        mcqScore: 0,
+        quizStreak: 0,
+        equippedCanId: "can-tin",
+        ownedCanIds: ["can-tin"],
+        canCharges: 3,
+        lastWellFreeRefillAt: 0,
+        selectedSeedId: "seed-mint",
+        seedPouch: { "seed-mint": 2, "seed-olive": 1 },
+        discoveredSeedIds: ["seed-mint", "seed-olive"],
+        inventory: { "item-fertilizer": 1 },
+        plots: createDefaultPlots()
+      };
+    }
+
+    let state = createDefaultState();
+
+    function getCanById(id) {
+      return WATERING_CANS.find(function (c) { return c.id === id; }) || WATERING_CANS[0];
+    }
+
+    function getLevelInfo(totalXp) {
+      const safe = Math.max(0, Number(totalXp) || 0);
+      const level = Math.floor(safe / 100) + 1;
+      const intoLevel = safe % 100;
+      return { level: level, intoLevel: intoLevel, xpPerLevel: 100, pct: Math.min(100, intoLevel) };
+    }
+
+    function getBoosts(level) {
+      let xpMult = 1.0, coinMult = 1.0, seedBonus = 0, extraCanCharges = 0;
+      MILESTONES.forEach(function (m) {
+        if (level >= m.level) {
+          xpMult = Math.max(xpMult, m.xpMult);
+          coinMult = Math.max(coinMult, m.coinMult);
+          seedBonus = Math.max(seedBonus, m.seedBonus);
+          extraCanCharges = Math.max(extraCanCharges, m.extraCanCharges);
+        }
+      });
+      return { xpMult: xpMult, coinMult: coinMult, seedBonus: seedBonus, extraCanCharges: extraCanCharges };
+    }
+
+    function getMaxCharges(st) {
+      const can = getCanById(st.equippedCanId);
+      const lvl = getLevelInfo(st.xp).level;
+      return can.maxCharges + getBoosts(lvl).extraCanCharges;
+    }
+
+    function normalizeState(raw) {
+      const base = createDefaultState();
+      if (!raw || typeof raw !== "object") return base;
+      const out = Object.assign({}, base, raw);
+      out.user = Object.assign({}, base.user, raw.user || {});
+      out.xp = Math.max(0, Number(out.xp) || 0);
+      out.coins = Math.max(0, Number(out.coins) || 0);
+      out.gems = Math.max(0, Number(out.gems) || 0);
+      out.streak = Math.max(0, Number(out.streak) || 0);
+      out.studyBranch = out.studyBranch === "sarf" ? "sarf" : "nahv";
+      out.claimedMilestoneLevels = Array.isArray(out.claimedMilestoneLevels) ? out.claimedMilestoneLevels : [];
+      if (!Array.isArray(out.ownedCanIds) || !out.ownedCanIds.length) out.ownedCanIds = ["can-tin"];
+      if (!out.ownedCanIds.includes(out.equippedCanId)) out.equippedCanId = out.ownedCanIds[0];
+      const maxCh = getMaxCharges(out);
+      out.canCharges = typeof out.canCharges === "number" ? Math.max(0, Math.min(maxCh, Math.floor(out.canCharges))) : maxCh;
+      out.seedPouch = Object.assign({}, raw.seedPouch || {});
+      out.discoveredSeedIds = Array.isArray(out.discoveredSeedIds) ? out.discoveredSeedIds : ["seed-mint", "seed-olive"];
+      out.inventory = Object.assign({}, raw.inventory || {});
+      out.plots = Array.isArray(raw.plots) && raw.plots.length === 4 ? raw.plots : createDefaultPlots();
+      return out;
+    }
+
+    function getEmailVault() {
+      const cur = parseJsonSafe(readStore(STORAGE_KEY_EMAIL_VAULT), {});
+      const leg = parseJsonSafe(readStore(STORAGE_KEY_LEGACY_EMAIL_VAULT), {});
+      return Object.assign({}, leg, cur);
+    }
+
+    function saveEmailVault(v) {
+      writeStore(STORAGE_KEY_EMAIL_VAULT, JSON.stringify(v));
+      writeStore(STORAGE_KEY_LEGACY_EMAIL_VAULT, JSON.stringify(v));
+    }
+
+    function getPasswordVault() {
+      const cur = parseJsonSafe(readStore(STORAGE_KEY_PASSWORD_VAULT), {});
+      const leg = parseJsonSafe(readStore(STORAGE_KEY_LEGACY_PASSWORD_VAULT), {});
+      return Object.assign({}, leg, cur);
+    }
+
+    function savePasswordVault(v) {
+      writeStore(STORAGE_KEY_PASSWORD_VAULT, JSON.stringify(v));
+      writeStore(STORAGE_KEY_LEGACY_PASSWORD_VAULT, JSON.stringify(v));
+    }
+
+    function getRememberedEmails() {
+      const cur = parseJsonSafe(readStore(STORAGE_KEY_REMEMBERED_EMAILS), []);
+      const leg = parseJsonSafe(readStore(STORAGE_KEY_LEGACY_REMEMBERED_EMAILS), []);
+      const merged = (Array.isArray(cur) ? cur : []).concat(Array.isArray(leg) ? leg : []);
+      return Array.from(new Set(merged.map(normEmail).filter(Boolean)));
+    }
+
+    function rememberEmail(em) {
+      const clean = normEmail(em);
+      if (!clean || !clean.includes("@")) return;
+      const next = [clean].concat(getRememberedEmails().filter(function (x) { return x !== clean; })).slice(0, 8);
+      writeStore(STORAGE_KEY_REMEMBERED_EMAILS, JSON.stringify(next));
+      writeStore(STORAGE_KEY_LEGACY_REMEMBERED_EMAILS, JSON.stringify(next));
+    }
+
+    function saveState() {
+      state = normalizeState(state);
+      const encoded = JSON.stringify(state);
+      writeStore(STORAGE_KEY_MAIN, encoded);
+      writeStore(STORAGE_KEY_LEGACY_MAIN, encoded);
+      const em = normEmail(state.user && state.user.email);
+      if (em && em.includes("@")) {
+        rememberEmail(em);
+        const vault = getEmailVault();
+        vault[em] = Object.assign({}, state, { signedIn: true });
+        saveEmailVault(vault);
+        writeStore(STORAGE_KEY_LAST_EMAIL, em);
+        writeStore(STORAGE_KEY_LEGACY_LAST_EMAIL, em);
+      }
+      const pill = document.getElementById("hud-save-pill");
+      if (pill) pill.textContent = "Autosaved";
+    }
+
+    function loadState() {
+      const raw = readStoreWithLegacy(STORAGE_KEY_MAIN, STORAGE_KEY_LEGACY_MAIN);
+      state = normalizeState(parseJsonSafe(raw, null));
+      const lastEm = normEmail(
+        (state.user && state.user.email) ||
+        readStoreWithLegacy(STORAGE_KEY_LAST_EMAIL, STORAGE_KEY_LEGACY_LAST_EMAIL) ||
+        getRememberedEmails()[0] ||
+        ""
+      );
+      if (lastEm) {
+        const vEntry = getEmailVault()[lastEm];
+        if (vEntry && (Number(vEntry.xp) || 0) >= (Number(state.xp) || 0)) {
+          state = normalizeState(Object.assign({}, vEntry, { signedIn: state.signedIn || Boolean(vEntry.signedIn) }));
+        }
+        if (!state.user.email) {
+          state.user.email = lastEm;
+        }
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast-banner");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.classList.add("hidden"); }, 2600);
+    }
+
+    function togglePasswordVisibility(inputId, btnId) {
+      const inp = document.getElementById(inputId);
+      const btn = document.getElementById(btnId);
+      if (!inp) return;
+      const isPwd = inp.type === "password";
+      inp.type = isPwd ? "text" : "password";
+      if (btn) btn.textContent = isPwd ? "Hide" : "Show";
+    }
+
+    function renderRememberedChips() {
+      const wrap = document.getElementById("auth-remembered-emails-wrap");
+      const list = document.getElementById("auth-remembered-emails-list");
+      const emails = getRememberedEmails();
+      if (emails.length) {
+        const emInp = document.getElementById("auth-email");
+        if (emInp && !emInp.value) emInp.value = emails[0];
+      }
+      if (!wrap || !list) return;
+      if (!emails.length) {
+        wrap.classList.add("hidden");
+        return;
+      }
+      wrap.classList.remove("hidden");
+      list.innerHTML = "";
+      emails.forEach(function (em) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = em;
+        b.style.cssText = "background:#ffffff;border:1px solid var(--border-scholar);border-radius:999px;padding:5px 11px;font-size:0.76rem;font-weight:700;";
+        b.onclick = function () {
+          const inp = document.getElementById("auth-email");
+          if (inp) inp.value = em;
+          const p = document.getElementById("auth-password");
+          if (p) p.focus();
+        };
+        list.appendChild(b);
+      });
+    }
+
+    function signInWithEmailAndPassword(rawEmail, rawPwd, opts) {
+      const options = opts || {};
+      const clean = normEmail(rawEmail);
+      const pwd = String(rawPwd || "");
+      const errId = options.errorId || "auth-error";
+      const errEl = document.getElementById(errId);
+
+      function showErr(txt) {
+        if (errEl) {
+          errEl.textContent = txt;
+          errEl.classList.remove("hidden");
+        }
+      }
+
+      if (!clean || !clean.includes("@")) {
+        showErr("Please enter a valid Gmail or email address.");
+        return false;
+      }
+      if (pwd.trim().length < 4) {
+        showErr("Password is required and must be at least 4 characters.");
+        return false;
+      }
+
+      const pwdVault = getPasswordVault();
+      const h = hashPassword(clean, pwd);
+      if (pwdVault[clean] && pwdVault[clean].hash && pwdVault[clean].hash !== h) {
+        showErr("Incorrect password for " + clean + ".");
+        return false;
+      }
+
+      pwdVault[clean] = { hash: h };
+      savePasswordVault(pwdVault);
+
+      const savedAcc = getEmailVault()[clean];
+      const nameInput = document.getElementById("auth-username");
+      const customName = !options.ignoreName && nameInput && nameInput.value.trim() ? nameInput.value.trim() : "";
+
+      state = normalizeState(Object.assign({}, savedAcc || state, {
+        signedIn: true,
+        user: {
+          name: customName || (savedAcc && savedAcc.user && savedAcc.user.name) || clean.split("@")[0] || "Scholar",
+          email: clean,
+          provider: options.provider || "email"
+        }
+      }));
+
+      const remChk = document.getElementById("auth-remember-creds");
+      if (!remChk || remChk.checked) rememberEmail(clean);
+
+      if (errEl) errEl.classList.add("hidden");
+      saveState();
+      enterMainApp();
+      showToast("Signed in as " + clean);
+      return true;
+    }
+
+    function handleEmailFormSubmit(ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      const em = document.getElementById("auth-email") ? document.getElementById("auth-email").value : "";
+      const pwd = document.getElementById("auth-password") ? document.getElementById("auth-password").value : "";
+      signInWithEmailAndPassword(em, pwd, { errorId: "auth-error", provider: "email" });
+    }
+
+    function openGoogleSignInModal() {
+      const m = document.getElementById("google-demo-modal");
+      const emInp = document.getElementById("google-demo-email");
+      const pwdInp = document.getElementById("google-demo-password");
+      const errEl = document.getElementById("google-modal-error");
+      if (emInp && !emInp.value && document.getElementById("auth-email")) {
+        emInp.value = document.getElementById("auth-email").value;
+      }
+      if (pwdInp) pwdInp.value = "";
+      if (errEl) errEl.classList.add("hidden");
+      if (m) m.classList.remove("hidden");
+    }
+
+    function closeGoogleSignInModal() {
+      const m = document.getElementById("google-demo-modal");
+      if (m) m.classList.add("hidden");
+    }
+
+    function submitGoogleSignInModal(ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      const em = document.getElementById("google-demo-email") ? document.getElementById("google-demo-email").value : "";
+      const pwd = document.getElementById("google-demo-password") ? document.getElementById("google-demo-password").value : "";
+      const ok = signInWithEmailAndPassword(em, pwd, { errorId: "google-modal-error", provider: "google", ignoreName: true });
+      if (ok) closeGoogleSignInModal();
+    }
+
+    function handleScholarGuestEntry() {
+      state = normalizeState(Object.assign({}, state, {
+        signedIn: true,
+        user: Object.assign({}, state.user, {
+          name: (state.user && state.user.name) || "Scholar",
+          provider: "guest"
+        })
+      }));
+      saveState();
+      enterMainApp();
+      showToast("Entered Al-Mizan Study Quest.");
+    }
+
+    function enterMainApp() {
+      const authEl = document.getElementById("auth-view");
+      const appEl = document.getElementById("app-view");
+      if (authEl) authEl.classList.add("hidden");
+      if (appEl) appEl.classList.remove("hidden");
+      navigateTo(state.activeTab || "home");
+    }
+
+    function showAuthView() {
+      saveState();
+      state.signedIn = false;
+      writeStore(STORAGE_KEY_MAIN, JSON.stringify(state));
+      const appEl = document.getElementById("app-view");
+      const authEl = document.getElementById("auth-view");
+      if (appEl) appEl.classList.add("hidden");
+      if (authEl) authEl.classList.remove("hidden");
+      renderRememberedChips();
+    }
+
+    function triggerImportSave() {
+      const inp = document.getElementById("input-import-save-file");
+      if (inp) {
+        inp.value = "";
+        inp.click();
+      }
+    }
+
+    function handleImportChange(ev) {
+      const file = ev && ev.target && ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const data = parseJsonSafe(e.target.result, null);
+        if (data && data.state) {
+          state = normalizeState(Object.assign({}, data.state, { signedIn: true }));
+          saveState();
+          enterMainApp();
+          showToast("Imported save backup.");
+        } else {
+          showToast("Could not read save file.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportSaveBackupFile() {
+      saveState();
+      const payload = { app: "Al-Mizan Study Quest", exportedAt: new Date().toISOString(), state: state };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "al-mizan-study-quest-backup.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 800);
+      showToast("Exported save (.json).");
+    }
+
+    function getSaveSlots() {
+      const arr = parseJsonSafe(readStoreWithLegacy(STORAGE_KEY_SAVE_SLOTS, STORAGE_KEY_LEGACY_SAVE_SLOTS), []);
+      return [0, 1, 2].map(function (i) { return arr[i] || null; });
+    }
+
+    function saveToSlot(idx) {
+      const slots = getSaveSlots();
+      slots[idx] = { savedAt: new Date().toLocaleTimeString(), snapshot: normalizeState(Object.assign({}, state, { signedIn: true })) };
+      const encodedSlots = JSON.stringify(slots);
+      writeStore(STORAGE_KEY_SAVE_SLOTS, encodedSlots);
+      writeStore(STORAGE_KEY_LEGACY_SAVE_SLOTS, encodedSlots);
+      renderSaveSlots();
+      showToast("Saved to Slot " + (idx + 1));
+    }
+
+    function loadFromSlot(idx) {
+      const entry = getSaveSlots()[idx];
+      if (!entry || !entry.snapshot) return;
+      state = normalizeState(Object.assign({}, entry.snapshot, { signedIn: true }));
+      saveState();
+      renderShell();
+      renderCurrentTab();
+      showToast("Loaded Slot " + (idx + 1));
+    }
+
+    function deleteFromSlot(idx) {
+      const slots = getSaveSlots();
+      slots[idx] = null;
+      const encodedSlots = JSON.stringify(slots);
+      writeStore(STORAGE_KEY_SAVE_SLOTS, encodedSlots);
+      writeStore(STORAGE_KEY_LEGACY_SAVE_SLOTS, encodedSlots);
+      renderSaveSlots();
+      showToast("Deleted Slot " + (idx + 1));
+    }
+
+    function saveProfileDetails() {
+      const nameInp = document.getElementById("profile-username-input");
+      const emailInp = document.getElementById("profile-email-input");
+      const nextName = nameInp && nameInp.value.trim() ? nameInp.value.trim() : (state.user.name || "Scholar");
+      const nextEmail = emailInp ? normEmail(emailInp.value) : (state.user.email || "");
+
+      if (nextEmail && !nextEmail.includes("@")) {
+        showToast("Please enter a valid Gmail or email address.");
+        return;
+      }
+
+      state.user = Object.assign({}, state.user, {
+        name: nextName,
+        email: nextEmail,
+        provider: nextEmail ? (state.user.provider === "google" ? "google" : "email") : state.user.provider
+      });
+      if (nextEmail) {
+        rememberEmail(nextEmail);
+      }
+      saveState();
+      renderShell();
+      renderProfile();
+      showToast("Profile & progress autosaved.");
+    }
+
+    function renderProfile() {
+      const nameInp = document.getElementById("profile-username-input");
+      const emailInp = document.getElementById("profile-email-input");
+      const statsEl = document.getElementById("profile-summary-stats");
+      if (nameInp) nameInp.value = state.user.name || "Scholar";
+      if (emailInp) emailInp.value = state.user.email || getRememberedEmails()[0] || "";
+      if (statsEl) {
+        const lvl = getLevelInfo(state.xp).level;
+        statsEl.innerHTML =
+          "<strong>Saved Progress:</strong> Level " + lvl + " (" + state.xp + " XP) • " +
+          state.coins + " Coins • " + state.gems + " Gems • " +
+          state.fcVerifiedIds.length + " Proved Flashcards • " + state.mcqScore + " MCQ Score";
+      }
+    }
+
+    let pendingBranchDest = null;
+    function openBranchPickerForTab(dest) {
+      pendingBranchDest = dest;
+      const m = document.getElementById("branch-picker-modal");
+      if (m) m.classList.remove("hidden");
+    }
+
+    function closeBranchPicker() {
+      const m = document.getElementById("branch-picker-modal");
+      if (m) m.classList.add("hidden");
+    }
+
+    function applyBranchSelection(branch) {
+      state.studyBranch = branch === "sarf" ? "sarf" : "nahv";
+      const dest = pendingBranchDest || state.activeTab || "notes";
+      closeBranchPicker();
+      if (dest === "quiz") startQuizRound();
+      mcqAnswered = false;
+      mcqOpts = [];
+      fcRevealed = false;
+      fcProveAttempted = false;
+      fcRatedThisCard = false;
+      fcProveOpts = [];
+      saveState();
+      navigateTo(dest);
+    }
+
+    function quickToggleBranch() {
+      state.studyBranch = state.studyBranch === "sarf" ? "nahv" : "sarf";
+      if (state.activeTab === "quiz") startQuizRound();
+      mcqAnswered = false;
+      mcqOpts = [];
+      fcRevealed = false;
+      fcProveAttempted = false;
+      fcRatedThisCard = false;
+      fcProveOpts = [];
+      saveState();
+      renderShell();
+      renderCurrentTab();
+      showToast("Switched to " + (state.studyBranch === "sarf" ? "Ṣarf" : "Nahv"));
+    }
+
+    const ALL_VIEWS = ["home", "notes", "flashcards", "mcq", "quiz", "milestones", "shop", "inventory", "garden", "profile"];
+
+    function navigateTo(tab) {
+      const target = ALL_VIEWS.includes(tab) ? tab : "home";
+      state.activeTab = target;
+      saveState();
+      ALL_VIEWS.forEach(function (v) {
+        const sec = document.getElementById("view-" + v);
+        if (sec) sec.classList.toggle("hidden", v !== target);
+        const btn = document.getElementById("nav-btn-" + v);
+        if (btn) btn.classList.toggle("active", v === target);
+      });
+      renderShell();
+      renderCurrentTab();
+    }
+
+    function renderCurrentTab() {
+      const t = state.activeTab;
+      if (t === "home") renderHome();
+      else if (t === "notes") renderNotes();
+      else if (t === "flashcards") renderFlashcards();
+      else if (t === "mcq") renderMcq();
+      else if (t === "quiz") renderQuiz();
+      else if (t === "milestones") renderMilestones();
+      else if (t === "shop") renderShop();
+      else if (t === "inventory") renderInventory();
+      else if (t === "garden") renderGarden();
+      else if (t === "profile") renderProfile();
+    }
+
+    function renderShell() {
+      const userEl = document.getElementById("hud-user-label");
+      if (userEl) {
+        const providerTag = state.user && state.user.email ? state.user.email : (state.user && state.user.provider === "guest" ? "Guest Scholar" : "Scholar");
+        userEl.textContent = (state.user && state.user.name ? state.user.name : "Scholar") + " • " + providerTag;
+      }
+
+      const lvlInfo = getLevelInfo(state.xp);
+      const lvlEl = document.getElementById("hud-level");
+      const xpBarEl = document.getElementById("hud-xp-bar");
+      const xpTextEl = document.getElementById("hud-xp-text");
+      if (lvlEl) lvlEl.textContent = String(lvlInfo.level);
+      if (xpBarEl) xpBarEl.style.width = lvlInfo.pct + "%";
+      if (xpTextEl) xpTextEl.textContent = lvlInfo.intoLevel + "/" + lvlInfo.xpPerLevel + " XP";
+
+      const maxCh = getMaxCharges(state);
+      const coinsEl = document.getElementById("hud-coins");
+      const gemsEl = document.getElementById("hud-gems");
+      const canEl = document.getElementById("hud-can-charges");
+      const streakEl = document.getElementById("hud-streak");
+      const branchEl = document.getElementById("hud-branch-label");
+      const isSarf = state.studyBranch === "sarf";
+
+      if (coinsEl) coinsEl.textContent = String(state.coins);
+      if (gemsEl) gemsEl.textContent = String(state.gems);
+      if (canEl) canEl.textContent = state.canCharges + "/" + maxCh;
+      if (streakEl) streakEl.textContent = String(state.streak);
+      if (branchEl) branchEl.textContent = isSarf ? "Ṣarf" : "Nahv";
+
+      document.querySelectorAll(".other-branch-name").forEach(function (span) {
+        span.textContent = isSarf ? "Nahv" : "Ṣarf";
+      });
+    }
+
+    function renderHome() {
+      document.getElementById("home-scholar-name").textContent = state.user.name || "Scholar";
+      const lvl = getLevelInfo(state.xp).level;
+      const nextM = MILESTONES.find(function (m) { return lvl < m.level; });
+      document.getElementById("home-milestone-badge").textContent = nextM ? "Next Milestone: Lvl " + nextM.level : "All Milestones Unlocked";
+      document.getElementById("tile-milestone-count").textContent = state.claimedMilestoneLevels.length + " / " + MILESTONES.length + " Claimed";
+      const totalSeeds = Object.values(state.seedPouch || {}).reduce(function (a, b) { return a + (Number(b) || 0); }, 0);
+      const totalItems = Object.values(state.inventory || {}).reduce(function (a, b) { return a + (Number(b) || 0); }, 0);
+      document.getElementById("tile-inventory-count").textContent = (totalSeeds + totalItems) + " Items";
+      document.getElementById("tile-garden-status").textContent = totalSeeds + " Seeds • Can " + state.canCharges + "/" + getMaxCharges(state);
+      renderSaveSlots();
+    }
+
+    function renderSaveSlots() {
+      const grid = document.getElementById("save-slots-grid");
+      const slots = getSaveSlots();
+      grid.innerHTML = "";
+      [0, 1, 2].forEach(function (idx) {
+        const entry = slots[idx];
+        const snap = entry && entry.snapshot;
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:0.9rem;">Slot ' + (idx + 1) + '</strong>' +
+          (snap ? '<button type="button" class="btn-danger-soft" data-slot-del="' + idx + '">Delete</button>' : "") +
+          '</div><div style="font-size:0.78rem;color:var(--ink-muted);">' +
+          (snap ? "Lvl " + getLevelInfo(snap.xp).level + " • " + snap.coins + " Coins • " + snap.gems + " Gems (" + entry.savedAt + ")" : "Empty slot") +
+          '</div><div style="display:flex;gap:8px;margin-top:auto;"><button type="button" class="btn-primary" style="flex:1;padding:7px 10px;font-size:0.78rem;" data-slot-save="' + idx + '">Save</button>' +
+          '<button type="button" class="btn-secondary" style="flex:1;padding:7px 10px;font-size:0.78rem;" data-slot-load="' + idx + '" ' + (snap ? "" : "disabled") + ">Load</button></div>";
+        const delBtn = card.querySelector("[data-slot-del]");
+        if (delBtn) delBtn.addEventListener("click", function () { deleteFromSlot(idx); });
+        const saveBtn = card.querySelector("[data-slot-save]");
+        if (saveBtn) saveBtn.addEventListener("click", function () { saveToSlot(idx); });
+        const loadBtn = card.querySelector("[data-slot-load]");
+        if (loadBtn) loadBtn.addEventListener("click", function () { loadFromSlot(idx); });
+        grid.appendChild(card);
+      });
+    }
+
+    function renderNotes() {
+      const isSarf = state.studyBranch === "sarf";
+      const units = isSarf ? SARF_UNITS : NAHV_UNITS;
+      const selId = isSarf ? state.selectedSarfUnit : state.selectedNahvUnit;
+      const cur = units.find(function (u) { return u.id === selId; }) || units[0];
+      document.getElementById("notes-branch-label").textContent = isSarf ? "Ṣarf" : "Nahv";
+
+      const tabsEl = document.getElementById("notes-unit-tabs");
+      tabsEl.innerHTML = "";
+      units.forEach(function (u) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = u.id === cur.id ? "unit-tab active" : "unit-tab";
+        b.textContent = u.title;
+        b.onclick = function () {
+          if (isSarf) state.selectedSarfUnit = u.id;
+          else state.selectedNahvUnit = u.id;
+          saveState();
+          renderNotes();
+        };
+        tabsEl.appendChild(b);
+      });
+
+      let tblHtml = "";
+      if (cur.tableRows) {
+        tblHtml = '<table class="paradigm-table"><thead><tr>' +
+          cur.tableRows[0].map(function (h) { return "<th>" + h + "</th>"; }).join("") +
+          "</tr></thead><tbody>" +
+          cur.tableRows.slice(1).map(function (r) {
+            return "<tr>" + r.map(function (c) { return "<td>" + c + "</td>"; }).join("") + "</tr>";
+          }).join("") +
+          "</tbody></table>";
+      }
+
+      document.getElementById("notes-content-card").innerHTML =
+        '<span class="badge badge-green">' + (isSarf ? "Ṣarf" : "Nahv") + " • " + cur.title + "</span>" +
+        '<h3 style="margin:10px 0 12px;font-size:1.15rem;font-weight:800;">' + cur.heading + "</h3>" +
+        '<ul style="margin:0 0 16px;padding-left:20px;display:grid;gap:8px;">' +
+        cur.points.map(function (p) { return '<li style="font-size:0.92rem;">' + p + "</li>"; }).join("") +
+        "</ul>" +
+        '<div style="background:var(--bg-warm);border:1px solid var(--border-scholar);border-radius:14px;padding:14px;">' +
+        '<div class="arabic-display" style="font-size:1.45rem;">' + cur.exampleAr + "</div>" +
+        '<div style="font-size:0.83rem;color:var(--ink-muted);margin-top:4px;">' + cur.exampleEn + "</div>" +
+        tblHtml + "</div>";
+    }
+
+    let fcRevealed = false, fcProveAttempted = false, fcRatedThisCard = false, fcProveOpts = [];
+
+    function shuffleList(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = copy[i];
+        copy[i] = copy[j];
+        copy[j] = t;
+      }
+      return copy;
+    }
+
+    function getFcList() { return state.studyBranch === "sarf" ? SARF_FLASHCARDS : NAHV_FLASHCARDS; }
+    function getFcIdx() {
+      const list = getFcList();
+      const raw = state.studyBranch === "sarf" ? state.fcIndexSarf : state.fcIndexNahv;
+      return ((Number(raw) || 0) % list.length + list.length) % list.length;
+    }
+
+    function stepFlashcard(delta) {
+      const list = getFcList();
+      const next = ((getFcIdx() + delta) % list.length + list.length) % list.length;
+      if (state.studyBranch === "sarf") state.fcIndexSarf = next;
+      else state.fcIndexNahv = next;
+      fcRevealed = false;
+      fcProveAttempted = false;
+      fcRatedThisCard = false;
+      fcProveOpts = [];
+      saveState();
+      renderFlashcards();
+    }
+
+    function flipFlashcard() {
+      fcRevealed = !fcRevealed;
+      renderFlashcards();
+    }
+
+    function handleFlashcardConfidenceRating(rating) {
+      if (fcRatedThisCard) return;
+      fcRatedThisCard = true;
+      const map = { low: { xp: 3, coins: 0 }, medium: { xp: 7, coins: 4 }, high: { xp: 12, coins: 6 } };
+      const r = map[rating] || map.low;
+      state.xp += r.xp;
+      state.coins += r.coins;
+      saveState();
+      renderShell();
+      document.getElementById("fc-rate-feedback").textContent = "Recorded +" + r.xp + " XP" + (r.coins ? " & +" + r.coins + " Coins" : "") + ".";
+    }
+
+    function renderFlashcards() {
+      const isSarf = state.studyBranch === "sarf";
+      document.getElementById("fc-branch-label").textContent = isSarf ? "Ṣarf" : "Nahv";
+      const list = getFcList();
+      const idx = getFcIdx();
+      const card = list[idx];
+      document.getElementById("fc-counter").textContent = "Card " + (idx + 1) + " / " + list.length;
+      document.getElementById("fc-unit-badge").textContent = (isSarf ? "Ṣarf • " : "Nahv • ") + card.unit;
+      const proved = state.fcVerifiedIds.includes(card.id);
+      const mBadge = document.getElementById("fc-mastered-badge");
+      mBadge.textContent = proved ? "Proved" : "Unproved";
+      mBadge.className = proved ? "badge badge-green" : "badge badge-neutral";
+
+      document.getElementById("fc-arabic").textContent = card.arabic;
+      document.getElementById("fc-front-title").textContent = card.frontTitle;
+      document.getElementById("fc-front-sub").textContent = card.frontSub;
+
+      document.getElementById("fc-answer-panel").classList.toggle("hidden", !fcRevealed);
+      document.getElementById("fc-back-meaning").textContent = card.backMeaning;
+      document.getElementById("fc-back-note").textContent = card.backNote;
+      if (!fcRatedThisCard) document.getElementById("fc-rate-feedback").textContent = "";
+
+      document.getElementById("fc-prove-prompt").textContent = card.provePrompt;
+      if (!fcProveAttempted) document.getElementById("fc-prove-feedback").textContent = "";
+
+      if (!fcProveOpts.length) {
+        fcProveOpts = shuffleList(
+          card.proveOptions.map(function (opt, i) {
+            return { text: opt, isCorrect: i === card.proveAnswer };
+          })
+        );
+      }
+
+      const cBox = document.getElementById("fc-prove-choices");
+      cBox.innerHTML = "";
+      fcProveOpts.forEach(function (item) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "choice-btn";
+        b.textContent = item.text;
+        b.disabled = fcProveAttempted;
+        if (fcProveAttempted) {
+          if (item.isCorrect) b.classList.add("correct");
+          else b.classList.add("wrong");
+        }
+        b.onclick = function () {
+          if (fcProveAttempted) return;
+          fcProveAttempted = true;
+          if (item.isCorrect) {
+            if (!state.fcVerifiedIds.includes(card.id)) {
+              state.fcVerifiedIds.push(card.id);
+              state.gems += 1;
+            }
+            awardStudyRewards(15, 8, false);
+            document.getElementById("fc-prove-feedback").style.color = "#166534";
+            document.getElementById("fc-prove-feedback").textContent = "Proved! +15 XP, +8 Coins, +1 can charge & +1 Gem.";
+          } else {
+            document.getElementById("fc-prove-feedback").style.color = "var(--crimson)";
+            document.getElementById("fc-prove-feedback").textContent = "Not quite — try flipping the summary.";
+          }
+          saveState();
+          renderFlashcards();
+        };
+        cBox.appendChild(b);
+      });
+    }
+
+    function awardStudyRewards(baseXp, baseCoins, canDropSeed) {
+      const lvl = getLevelInfo(state.xp).level;
+      const b = getBoosts(lvl);
+      const xp = Math.max(1, Math.round(baseXp * b.xpMult));
+      const coins = Math.max(0, Math.round(baseCoins * b.coinMult));
+      state.xp += xp;
+      state.coins += coins;
+      const maxCh = getMaxCharges(state);
+      if (state.canCharges < maxCh) state.canCharges = Math.min(maxCh, state.canCharges + 1);
+      let dropped = null;
+      if (canDropSeed && Math.random() < Math.min(0.85, 0.4 + b.seedBonus)) {
+        const rarePool = SEED_CATALOG.filter(function (s) { return s.rarity !== "Common"; });
+        dropped = rarePool[Math.floor(Math.random() * rarePool.length)];
+        state.seedPouch[dropped.id] = (state.seedPouch[dropped.id] || 0) + 1;
+        if (!state.discoveredSeedIds.includes(dropped.id)) state.discoveredSeedIds.push(dropped.id);
+      }
+      saveState();
+      renderShell();
+      return { xp: xp, coins: coins, dropped: dropped };
+    }
+
+    let mcqIndex = 0, mcqAnswered = false, mcqOpts = [];
+
+    function getMcqPool() {
+      const isSarf = state.studyBranch === "sarf";
+      const pool = isSarf ? SARF_MCQ : NAHV_MCQ;
+      const topic = isSarf ? state.selectedSarfTopic : state.selectedNahvTopic;
+      if (!topic || topic === "ALL") return pool;
+      const f = pool.filter(function (q) { return q.topic === topic; });
+      return f.length ? f : pool;
+    }
+
+    function renderMcq() {
+      const isSarf = state.studyBranch === "sarf";
+      document.getElementById("mcq-branch-label").textContent = isSarf ? "Ṣarf" : "Nahv";
+      document.getElementById("mcq-score-badge").textContent = "Score: " + state.mcqScore;
+
+      const base = isSarf ? SARF_MCQ : NAHV_MCQ;
+      const topics = ["ALL"].concat(Array.from(new Set(base.map(function (q) { return q.topic; }))));
+      const activeTopic = isSarf ? state.selectedSarfTopic : state.selectedNahvTopic;
+
+      const tabs = document.getElementById("mcq-topic-tabs");
+      tabs.innerHTML = "";
+      topics.forEach(function (t) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = t === activeTopic ? "unit-tab active" : "unit-tab";
+        btn.textContent = t === "ALL" ? "All " + (isSarf ? "Ṣarf" : "Nahv") : t;
+        btn.onclick = function () {
+          if (isSarf) state.selectedSarfTopic = t;
+          else state.selectedNahvTopic = t;
+          mcqIndex = 0;
+          mcqAnswered = false;
+          mcqOpts = [];
+          saveState();
+          renderMcq();
+        };
+        tabs.appendChild(btn);
+      });
+
+      const list = getMcqPool();
+      const q = list[mcqIndex % list.length];
+      if (!mcqAnswered && !mcqOpts.length) mcqOpts = shuffleList(q.options);
+
+      document.getElementById("mcq-q-meta").textContent = (isSarf ? "Ṣarf" : "Nahv") + " • " + q.topic;
+      document.getElementById("mcq-arabic").textContent = q.arabic;
+      document.getElementById("mcq-prompt").textContent = q.prompt;
+      const fb = document.getElementById("mcq-feedback");
+      fb.classList.add("hidden");
+      fb.innerHTML = "";
+      document.getElementById("btn-mcq-next").disabled = !mcqAnswered;
+
+      const cBox = document.getElementById("mcq-choices");
+      cBox.innerHTML = "";
+      mcqOpts.forEach(function (opt) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "choice-btn";
+        b.textContent = opt;
+        b.disabled = mcqAnswered;
+        b.onclick = function () {
+          if (mcqAnswered) return;
+          mcqAnswered = true;
+          const ok = opt === q.answer;
+          Array.from(cBox.children).forEach(function (child) {
+            child.disabled = true;
+            if (child.textContent === q.answer) child.classList.add("correct");
+            else if (child === b && !ok) child.classList.add("wrong");
+          });
+          fb.classList.remove("hidden");
+          if (ok) {
+            state.mcqScore += 1;
+            const res = awardStudyRewards(20, 12, true);
+            fb.innerHTML = '<div style="font-weight:800;color:#166534;">Correct! +' + res.xp + " XP, +" + res.coins + " Coins, +1 can charge.</div>" +
+              (res.dropped ? '<div style="margin-top:4px;font-weight:700;color:var(--gold);">Seed Drop: ' + res.dropped.name + " (" + res.dropped.rarity + ")!</div>" : "") +
+              '<div style="font-size:0.84rem;margin-top:6px;">' + q.explain + "</div>";
+          } else {
+            fb.innerHTML = '<div style="font-weight:800;color:var(--crimson);">Answer: ' + q.answer + '</div><div style="font-size:0.84rem;margin-top:6px;">' + q.explain + "</div>";
+          }
+          document.getElementById("btn-mcq-next").disabled = false;
+          saveState();
+        };
+        cBox.appendChild(b);
+      });
+    }
+
+    function nextMcqQuestion() {
+      mcqIndex += 1;
+      mcqAnswered = false;
+      mcqOpts = [];
+      renderMcq();
+    }
+
+    let quizQs = [], quizIdx = 0, quizRight = 0, quizAnswered = false, quizOpts = [];
+
+    function startQuizRound() {
+      const pool = state.studyBranch === "sarf" ? SARF_MCQ : NAHV_MCQ;
+      quizQs = shuffleList(pool);
+      quizIdx = 0;
+      quizRight = 0;
+      quizAnswered = false;
+      quizOpts = [];
+    }
+
+    function renderQuiz() {
+      const isSarf = state.studyBranch === "sarf";
+      document.getElementById("quiz-branch-label").textContent = isSarf ? "Ṣarf" : "Nahv";
+      document.getElementById("quiz-streak-pill").textContent = "Streak: " + state.quizStreak;
+      if (!quizQs.length) startQuizRound();
+
+      const stage = document.getElementById("quiz-stage-card");
+      const summary = document.getElementById("quiz-summary-card");
+      if (quizIdx >= quizQs.length) {
+        stage.classList.add("hidden");
+        summary.classList.remove("hidden");
+        document.getElementById("quiz-progress-pill").textContent = "Done";
+        document.getElementById("quiz-summary-text").textContent = "You answered " + quizRight + " / " + quizQs.length + " questions correctly.";
+        return;
+      }
+
+      stage.classList.remove("hidden");
+      summary.classList.add("hidden");
+      document.getElementById("quiz-progress-pill").textContent = (quizIdx + 1) + " / " + quizQs.length;
+
+      const q = quizQs[quizIdx];
+      if (!quizAnswered && !quizOpts.length) quizOpts = shuffleList(q.options);
+      document.getElementById("quiz-arabic").textContent = q.arabic;
+      document.getElementById("quiz-prompt").textContent = q.prompt;
+      const fb = document.getElementById("quiz-feedback");
+      fb.classList.add("hidden");
+      fb.innerHTML = "";
+      document.getElementById("btn-quiz-next").disabled = !quizAnswered;
+
+      const cBox = document.getElementById("quiz-choices");
+      cBox.innerHTML = "";
+      quizOpts.forEach(function (opt) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "choice-btn";
+        b.textContent = opt;
+        b.disabled = quizAnswered;
+        b.onclick = function () {
+          if (quizAnswered) return;
+          quizAnswered = true;
+          const ok = opt === q.answer;
+          Array.from(cBox.children).forEach(function (child) {
+            child.disabled = true;
+            if (child.textContent === q.answer) child.classList.add("correct");
+            else if (child === b && !ok) child.classList.add("wrong");
+          });
+          fb.classList.remove("hidden");
+          if (ok) {
+            quizRight += 1;
+            state.quizStreak += 1;
+            const res = awardStudyRewards(25, 15, true);
+            if (state.quizStreak % 3 === 0) state.gems += 1;
+            fb.innerHTML = '<div style="font-weight:800;color:#166534;">Correct! +' + res.xp + " XP, +" + res.coins + " Coins, +1 can charge.</div>" +
+              '<div style="font-size:0.84rem;margin-top:6px;">' + q.explain + "</div>";
+          } else {
+            state.quizStreak = 0;
+            fb.innerHTML = '<div style="font-weight:800;color:var(--crimson);">Answer: ' + q.answer + '</div><div style="font-size:0.84rem;margin-top:6px;">' + q.explain + "</div>";
+          }
+          document.getElementById("btn-quiz-next").disabled = false;
+          saveState();
+        };
+        cBox.appendChild(b);
+      });
+    }
+
+    function nextQuizQuestion() {
+      quizIdx += 1;
+      quizAnswered = false;
+      quizOpts = [];
+      renderQuiz();
+    }
+
+    function renderMilestones() {
+      const lvl = getLevelInfo(state.xp).level;
+      document.getElementById("milestones-summary-badge").textContent = "Current Level: " + lvl;
+      const list = document.getElementById("milestones-list");
+      list.innerHTML = "";
+      MILESTONES.forEach(function (m) {
+        const unlocked = lvl >= m.level;
+        const claimed = state.claimedMilestoneLevels.includes(m.level);
+        const card = document.createElement("div");
+        card.className = "surface-card";
+        card.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;";
+        const right = document.createElement("div");
+        if (claimed) {
+          right.innerHTML = '<span class="badge badge-green">Claimed</span>';
+        } else if (unlocked) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-gold";
+          btn.textContent = "Claim +" + m.claimCoins + " Coins" + (m.claimGems ? " & +" + m.claimGems + " Gem" : "");
+          btn.onclick = function () {
+            state.claimedMilestoneLevels.push(m.level);
+            state.coins += m.claimCoins;
+            state.gems += m.claimGems;
+            state.canCharges = Math.min(getMaxCharges(state), state.canCharges + m.extraCanCharges);
+            saveState();
+            renderShell();
+            renderMilestones();
+            showToast("Claimed Level " + m.level + " milestone!");
+          };
+          right.appendChild(btn);
+        } else {
+          right.innerHTML = '<span class="badge badge-neutral">Requires Level ' + m.level + "</span>";
+        }
+        card.innerHTML = '<div><div style="font-weight:800;font-size:1rem;">Level ' + m.level + " — " + m.title + '</div><div style="font-size:0.84rem;color:var(--ink-muted);">' + m.boostText + "</div></div>";
+        card.appendChild(right);
+        list.appendChild(card);
+      });
+    }
+
+    function renderShop() {
+      document.getElementById("shop-coins").textContent = String(state.coins);
+      document.getElementById("shop-gems").textContent = String(state.gems);
+      const extraCh = getBoosts(getLevelInfo(state.xp).level).extraCanCharges;
+      const cansGrid = document.getElementById("shop-cans-grid");
+      cansGrid.innerHTML = "";
+
+      WATERING_CANS.forEach(function (can) {
+        const owned = state.ownedCanIds.includes(can.id);
+        const equipped = state.equippedCanId === can.id;
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.innerHTML = '<div style="display:flex;justify-content:space-between;"><strong style="font-size:0.92rem;">' + can.name + '</strong><span class="badge badge-green">' + (can.maxCharges + extraCh) + " Charges</span></div><div style=\"font-size:0.78rem;color:var(--ink-muted);\">" + can.desc + "</div>";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.style.cssText = "width:100%;margin-top:auto;";
+        if (equipped) {
+          btn.className = "btn-secondary";
+          btn.textContent = "Equipped";
+          btn.disabled = true;
+        } else if (owned) {
+          btn.className = "btn-primary";
+          btn.textContent = "Equip Can";
+          btn.onclick = function () {
+            state.equippedCanId = can.id;
+            state.canCharges = Math.min(getMaxCharges(state), Math.max(state.canCharges, 1));
+            saveState();
+            renderShell();
+            renderShop();
+            showToast("Equipped " + can.name);
+          };
+        } else {
+          btn.className = "btn-gold";
+          btn.textContent = "Buy (" + can.priceCoins + " Coins)";
+          btn.disabled = state.coins < can.priceCoins;
+          btn.onclick = function () {
+            if (state.coins < can.priceCoins) return;
+            state.coins -= can.priceCoins;
+            state.ownedCanIds.push(can.id);
+            state.equippedCanId = can.id;
+            state.canCharges = getMaxCharges(state);
+            saveState();
+            renderShell();
+            renderShop();
+            showToast("Bought " + can.name + "!");
+          };
+        }
+        card.appendChild(btn);
+        cansGrid.appendChild(card);
+      });
+
+      const itemsGrid = document.getElementById("shop-items-grid");
+      itemsGrid.innerHTML = "";
+      SEED_CATALOG.filter(function (s) { return s.shopPriceCoins !== null; }).forEach(function (s) {
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.innerHTML = '<div style="display:flex;justify-content:space-between;"><strong style="font-size:0.9rem;">' + s.name + '</strong><span class="badge ' + s.rarityClass + '">' + s.rarity + '</span></div><div style="font-size:0.78rem;color:var(--ink-muted);">' + s.desc + "</div>";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-primary";
+        btn.style.cssText = "width:100%;margin-top:auto;";
+        btn.textContent = "Buy Seed (" + s.shopPriceCoins + " Coins)";
+        btn.disabled = state.coins < s.shopPriceCoins;
+        btn.onclick = function () {
+          if (state.coins < s.shopPriceCoins) return;
+          state.coins -= s.shopPriceCoins;
+          state.seedPouch[s.id] = (state.seedPouch[s.id] || 0) + 1;
+          state.selectedSeedId = s.id;
+          if (!state.discoveredSeedIds.includes(s.id)) state.discoveredSeedIds.push(s.id);
+          saveState();
+          renderShell();
+          renderShop();
+          showToast("Bought " + s.name);
+        };
+        card.appendChild(btn);
+        itemsGrid.appendChild(card);
+      });
+
+      SHOP_CONSUMABLES.forEach(function (item) {
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.innerHTML = '<div style="display:flex;justify-content:space-between;"><strong style="font-size:0.9rem;">' + item.name + '</strong><span class="badge badge-gold">Item</span></div><div style="font-size:0.78rem;color:var(--ink-muted);">' + item.desc + "</div>";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-secondary";
+        btn.style.cssText = "width:100%;margin-top:auto;";
+        btn.textContent = "Buy (" + item.priceCoins + " Coins)";
+        btn.disabled = state.coins < item.priceCoins;
+        btn.onclick = function () {
+          if (state.coins < item.priceCoins) return;
+          state.coins -= item.priceCoins;
+          state.inventory[item.id] = (state.inventory[item.id] || 0) + 1;
+          saveState();
+          renderShell();
+          renderShop();
+          showToast("Bought " + item.name);
+        };
+        card.appendChild(btn);
+        itemsGrid.appendChild(card);
+      });
+    }
+
+    let invFilter = "all";
+    function setInventoryFilter(f) {
+      invFilter = f;
+      document.querySelectorAll("#inventory-filter-tabs [data-inv-filter]").forEach(function (btn) {
+        btn.classList.toggle("active", btn.getAttribute("data-inv-filter") === f);
+      });
+      renderInventory();
+    }
+
+    function renderInventory() {
+      const grid = document.getElementById("inventory-items-grid");
+      grid.innerHTML = "";
+      const entries = [];
+
+      WATERING_CANS.forEach(function (can) {
+        if (state.ownedCanIds.includes(can.id)) {
+          entries.push({
+            kind: "can",
+            name: can.name,
+            qty: 1,
+            badge: state.equippedCanId === can.id ? "Equipped" : "Can",
+            desc: can.desc,
+            btnText: state.equippedCanId === can.id ? "Equipped" : "Equip",
+            disabled: state.equippedCanId === can.id,
+            action: function () {
+              state.equippedCanId = can.id;
+              saveState();
+              renderShell();
+              renderInventory();
+            }
+          });
+        }
+      });
+
+      SEED_CATALOG.forEach(function (s) {
+        const cnt = state.seedPouch[s.id] || 0;
+        if (cnt > 0) {
+          entries.push({
+            kind: "seed",
+            name: s.name,
+            qty: cnt,
+            badge: s.rarity,
+            desc: s.desc,
+            btnText: "Select in Garden",
+            disabled: false,
+            action: function () {
+              state.selectedSeedId = s.id;
+              saveState();
+              navigateTo("garden");
+            }
+          });
+        }
+      });
+
+      SHOP_CONSUMABLES.forEach(function (item) {
+        const cnt = state.inventory[item.id] || 0;
+        if (cnt > 0) {
+          entries.push({
+            kind: item.category === "decor" ? "decor" : "booster",
+            name: item.name,
+            qty: cnt,
+            badge: item.category,
+            desc: item.desc,
+            btnText: item.category === "decor" ? "Garden" : "Use",
+            disabled: false,
+            action: function () {
+              if (item.category === "decor") { navigateTo("garden"); return; }
+              state.inventory[item.id] = cnt - 1;
+              if (item.id === "item-gem-shard") state.gems += 1;
+              else if (item.id === "item-charm") state.xp += 25;
+              else if (item.id === "item-fertilizer") {
+                state.plots.forEach(function (p) { if (p.seedId) p.bonusGrowthSec = (p.bonusGrowthSec || 0) + 20; });
+              }
+              saveState();
+              renderShell();
+              renderInventory();
+              showToast("Used " + item.name);
+            }
+          });
+        }
+      });
+
+      const filtered = invFilter === "all" ? entries : entries.filter(function (e) { return e.kind === invFilter; });
+      document.getElementById("inventory-total-badge").textContent = entries.length + " Stacks";
+      filtered.forEach(function (e) {
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.innerHTML = '<div style="display:flex;justify-content:space-between;"><strong style="font-size:0.9rem;">' + e.name + " ×" + e.qty + '</strong><span class="badge badge-neutral">' + e.badge + '</span></div><div style="font-size:0.78rem;color:var(--ink-muted);">' + e.desc + "</div>";
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn-primary";
+        b.style.cssText = "width:100%;margin-top:auto;";
+        b.textContent = e.btnText;
+        b.disabled = e.disabled;
+        b.onclick = e.action;
+        card.appendChild(b);
+        grid.appendChild(card);
+      });
+    }
+
+    function plotGrowthPct(plot, seed, now) {
+      if (!plot || !seed || !plot.plantedAt) return 0;
+      const elapsed = Math.max(0, (now - plot.plantedAt) / 1000) + (Number(plot.bonusGrowthSec) || 0);
+      return Math.min(100, Math.round((elapsed / Math.max(5, seed.growSeconds)) * 100));
+    }
+
+    function drawPixelPlant(ctx, cx, bottomY, seed, pct, t) {
+      const sway = Math.round(Math.sin(t * 2.5 + cx * 0.05) * 2);
+      ctx.fillStyle = "#5c361a";
+      ctx.fillRect(cx - 14, bottomY - 5, 28, 5);
+      if (!seed) return;
+      if (pct < 30) {
+        ctx.fillStyle = seed.color;
+        ctx.fillRect(cx - 4, bottomY - 12, 8, 6);
+      } else if (pct < 75) {
+        ctx.fillStyle = "#16a34a";
+        ctx.fillRect(cx - 2, bottomY - 20, 4, 14);
+        ctx.fillStyle = "#22c55e";
+        ctx.fillRect(cx - 9 + sway, bottomY - 16, 7, 4);
+        ctx.fillRect(cx + 2 + sway, bottomY - 14, 7, 4);
+      } else {
+        ctx.fillStyle = "#15803d";
+        ctx.fillRect(cx - 2, bottomY - 28, 4, 22);
+        ctx.fillStyle = seed.petal;
+        ctx.fillRect(cx - 7 + sway, bottomY - 35, 14, 10);
+        ctx.fillStyle = seed.color;
+        ctx.fillRect(cx - 3 + sway, bottomY - 32, 6, 4);
+      }
+    }
+
+    function renderGardenCanvases(now) {
+      const t = now / 1000;
+      const pCanvas = document.getElementById("garden-pixel-canvas");
+      if (pCanvas) {
+        const ctx = pCanvas.getContext("2d");
+        const w = pCanvas.width, h = pCanvas.height;
+        ctx.fillStyle = "#87ceeb";
+        ctx.fillRect(0, 0, w, 90);
+        ctx.fillStyle = "#4d7c0f";
+        ctx.fillRect(0, 90, w, h - 90);
+        const slotW = w / 4;
+        state.plots.forEach(function (plot, idx) {
+          const cx = Math.round(slotW * idx + slotW / 2);
+          const seed = plot.seedId ? SEED_CATALOG.find(function (s) { return s.id === plot.seedId; }) : null;
+          const pct = seed ? plotGrowthPct(plot, seed, now) : 0;
+          drawPixelPlant(ctx, cx, 130, seed, pct, t);
+          ctx.fillStyle = "#ecfdf5";
+          ctx.font = "bold 11px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("Plot #" + (idx + 1) + (seed ? " (" + pct + "%)" : ""), cx, 145);
+        });
+      }
+
+      document.querySelectorAll("canvas.plot-pixel-canvas").forEach(function (cvs) {
+        const ctx = cvs.getContext("2d");
+        const pid = Number(cvs.getAttribute("data-pid"));
+        const plot = state.plots[pid];
+        ctx.fillStyle = "#93c5fd";
+        ctx.fillRect(0, 0, cvs.width, 46);
+        ctx.fillStyle = "#6b4423";
+        ctx.fillRect(0, 46, cvs.width, 20);
+        if (!plot || !plot.seedId) return;
+        const seed = SEED_CATALOG.find(function (s) { return s.id === plot.seedId; });
+        const pct = seed ? plotGrowthPct(plot, seed, now) : 0;
+        drawPixelPlant(ctx, cvs.width / 2, 56, seed, pct, t);
+      });
+    }
+
+    function cycleEquippedCan() {
+      const idx = state.ownedCanIds.indexOf(state.equippedCanId);
+      state.equippedCanId = state.ownedCanIds[(idx + 1) % state.ownedCanIds.length];
+      saveState();
+      renderShell();
+      renderGarden();
+      showToast("Switched to " + getCanById(state.equippedCanId).name);
+    }
+
+    function handleWellFreeRefill() {
+      const now = Date.now();
+      const maxCh = getMaxCharges(state);
+      if (state.canCharges >= maxCh) return;
+      if (now - (state.lastWellFreeRefillAt || 0) < WELL_FREE_COOLDOWN_MS) return;
+      state.canCharges = maxCh;
+      state.lastWellFreeRefillAt = now;
+      saveState();
+      renderShell();
+      renderGarden();
+      showToast("Refilled can at Well!");
+    }
+
+    function handleWellCoinRefill() {
+      const maxCh = getMaxCharges(state);
+      if (state.canCharges >= maxCh || state.coins < WELL_COIN_REFILL_COST) return;
+      state.coins -= WELL_COIN_REFILL_COST;
+      state.canCharges = maxCh;
+      saveState();
+      renderShell();
+      renderGarden();
+      showToast("Refilled can for 15 Coins!");
+    }
+
+    function renderGarden() {
+      const now = Date.now();
+      const can = getCanById(state.equippedCanId);
+      const maxCh = getMaxCharges(state);
+      const totalSeeds = Object.values(state.seedPouch || {}).reduce(function (a, b) { return a + (Number(b) || 0); }, 0);
+      document.getElementById("garden-can-pill").textContent = can.name + ": " + state.canCharges + "/" + maxCh;
+      document.getElementById("garden-seed-bag-pill").textContent = "Seeds: " + totalSeeds;
+      document.getElementById("well-can-name").textContent = can.name;
+      document.getElementById("well-can-charges").textContent = state.canCharges + " / " + maxCh;
+
+      const freeElapsed = now - (state.lastWellFreeRefillAt || 0);
+      const freeBtn = document.getElementById("btn-well-free-refill");
+      if (state.canCharges >= maxCh) {
+        freeBtn.disabled = true;
+        freeBtn.textContent = "Can Full";
+      } else if (freeElapsed < WELL_FREE_COOLDOWN_MS) {
+        freeBtn.disabled = true;
+        freeBtn.textContent = "Well Free in " + Math.ceil((WELL_FREE_COOLDOWN_MS - freeElapsed) / 1000) + "s";
+      } else {
+        freeBtn.disabled = false;
+        freeBtn.textContent = "Well Free Refill";
+      }
+      document.getElementById("btn-well-coin-refill").disabled = state.canCharges >= maxCh || state.coins < WELL_COIN_REFILL_COST;
+
+      const avail = SEED_CATALOG.filter(function (s) { return (state.seedPouch[s.id] || 0) > 0; });
+      const selSeed = state.selectedSeedId && (state.seedPouch[state.selectedSeedId] || 0) > 0
+        ? SEED_CATALOG.find(function (s) { return s.id === state.selectedSeedId; })
+        : null;
+      document.getElementById("active-selected-seed-label").textContent = selSeed ? selSeed.name + " (×" + state.seedPouch[selSeed.id] + ")" : "None";
+
+      const chips = document.getElementById("garden-seed-selector-chips");
+      chips.innerHTML = "";
+      avail.forEach(function (s) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = state.selectedSeedId === s.id ? "seed-choice-chip selected-seed" : "seed-choice-chip";
+        b.textContent = s.name + " ×" + state.seedPouch[s.id];
+        b.onclick = function () {
+          state.selectedSeedId = s.id;
+          saveState();
+          renderGarden();
+        };
+        chips.appendChild(b);
+      });
+
+      const grid = document.getElementById("garden-plots-grid");
+      grid.innerHTML = "";
+      state.plots.forEach(function (plot, pid) {
+        const card = document.createElement("div");
+        const hydElapsed = now - (plot.lastWateredAt || 0);
+        const isHyd = hydElapsed < PLOT_HYDRATION_COOLDOWN_MS;
+        card.className = isHyd ? "plot-card hydrated-soil" : "plot-card";
+
+        const seed = plot.seedId ? SEED_CATALOG.find(function (s) { return s.id === plot.seedId; }) : null;
+        const pct = seed ? plotGrowthPct(plot, seed, now) : 0;
+
+        card.innerHTML = '<div><strong style="font-size:0.86rem;">Plot #' + (pid + 1) + '</strong><div style="font-size:0.75rem;color:var(--ink-muted);">' + (seed ? seed.name + " • " + pct + "%" : "Empty") + '</div></div><div class="pixel-sprite-stage"><canvas class="plot-pixel-canvas" data-pid="' + pid + '" width="104" height="66"></canvas></div>';
+
+        const actBtn = document.createElement("button");
+        actBtn.type = "button";
+        actBtn.style.cssText = "width:100%;padding:8px 10px;font-size:0.8rem;";
+
+        if (!seed) {
+          actBtn.className = "btn-primary";
+          actBtn.textContent = selSeed ? "Plant " + selSeed.name : "Pick a Seed";
+          actBtn.disabled = !selSeed;
+          actBtn.onclick = function () {
+            if (!selSeed) return;
+            state.seedPouch[selSeed.id] -= 1;
+            state.plots[pid] = { id: pid, seedId: selSeed.id, plantedAt: Date.now(), bonusGrowthSec: 0, lastWateredAt: 0 };
+            saveState();
+            renderShell();
+            renderGarden();
+            showToast("Planted " + selSeed.name);
+          };
+        } else if (pct >= 100) {
+          actBtn.className = "btn-gold";
+          actBtn.textContent = "Harvest (+" + seed.harvestCoins + " Coins)";
+          actBtn.onclick = function () {
+            state.coins += seed.harvestCoins;
+            state.xp += seed.harvestXp;
+            state.plots[pid] = { id: pid, seedId: null, plantedAt: 0, bonusGrowthSec: 0, lastWateredAt: 0 };
+            saveState();
+            renderShell();
+            renderGarden();
+            showToast("Harvested +" + seed.harvestCoins + " Coins & +" + seed.harvestXp + " XP!");
+          };
+        } else {
+          actBtn.className = "btn-primary";
+          actBtn.textContent = isHyd ? "Hydrated (" + Math.ceil((PLOT_HYDRATION_COOLDOWN_MS - hydElapsed) / 1000) + "s)" : "Water (-1 Charge)";
+          actBtn.disabled = isHyd || state.canCharges <= 0;
+          actBtn.onclick = function () {
+            if (isHyd || state.canCharges <= 0) return;
+            state.canCharges -= 1;
+            plot.lastWateredAt = Date.now();
+            plot.bonusGrowthSec = (plot.bonusGrowthSec || 0) + can.growthBonusSec;
+            saveState();
+            renderShell();
+            renderGarden();
+            showToast("Watered Plot #" + (pid + 1));
+          };
+        }
+        card.appendChild(actBtn);
+        grid.appendChild(card);
+      });
+
+      const idxGrid = document.getElementById("seed-index-grid");
+      idxGrid.innerHTML = "";
+      document.getElementById("seed-index-progress").textContent = state.discoveredSeedIds.length + " / " + SEED_CATALOG.length + " Discovered";
+      SEED_CATALOG.forEach(function (s) {
+        const known = state.discoveredSeedIds.includes(s.id);
+        const div = document.createElement("div");
+        div.className = known ? "item-card" : "item-card locked";
+        div.innerHTML = '<div style="display:flex;justify-content:space-between;"><strong style="font-size:0.88rem;">' + s.name + '</strong><span class="badge ' + s.rarityClass + '">' + s.rarity + '</span></div><div style="font-size:0.76rem;color:var(--ink-muted);">Pouch: ' + (state.seedPouch[s.id] || 0) + " • " + s.source + "</div>";
+        idxGrid.appendChild(div);
+      });
+
+      renderGardenCanvases(now);
+    }
+
+    window.addEventListener("beforeunload", function () {
+      try { saveState(); } catch (_) {}
+    });
+
+    window.addEventListener("error", function (ev) {
+      if (ev && ev.error && console && console.error) {
+        console.error("App error:", ev.error);
+      }
+    });
+
+    document.addEventListener("click", function (ev) {
+      const target = ev && ev.target && ev.target.closest ? ev.target.closest("button, [data-action], [data-nav], [data-picker]") : null;
+      if (!target) return;
+      const id = target.id || "";
+      if (id === "btn-google-signin") {
+        ev.preventDefault();
+        openGoogleSignInModal();
+      } else if (id === "btn-guest-signin") {
+        ev.preventDefault();
+        handleScholarGuestEntry();
+      } else if (id === "btn-close-google-modal-x" || id === "btn-close-google-modal-cancel") {
+        ev.preventDefault();
+        closeGoogleSignInModal();
+      } else if (id === "btn-toggle-auth-pwd") {
+        ev.preventDefault();
+        togglePasswordVisibility("auth-password", "btn-toggle-auth-pwd");
+      } else if (id === "btn-toggle-gmail-pwd") {
+        ev.preventDefault();
+        togglePasswordVisibility("google-demo-password", "btn-toggle-gmail-pwd");
+      }
+    });
+
+    document.addEventListener("submit", function (ev) {
+      const form = ev && ev.target;
+      if (!form || !form.id) return;
+      if (form.id === "email-auth-form") {
+        handleEmailFormSubmit(ev);
+      } else if (form.id === "google-demo-form") {
+        submitGoogleSignInModal(ev);
+      }
+    });
+
+    window.openGoogleSignInModal = openGoogleSignInModal;
+    window.closeGoogleSignInModal = closeGoogleSignInModal;
+    window.submitGoogleSignInModal = submitGoogleSignInModal;
+    window.handleEmailFormSubmit = handleEmailFormSubmit;
+    window.handleScholarGuestEntry = handleScholarGuestEntry;
+    window.togglePasswordVisibility = togglePasswordVisibility;
+    window.exportSaveBackupFile = exportSaveBackupFile;
+    window.triggerImportSave = triggerImportSave;
+    window.handleImportChange = handleImportChange;
+    window.showAuthView = showAuthView;
+    window.navigateTo = navigateTo;
+    window.openBranchPickerForTab = openBranchPickerForTab;
+    window.closeBranchPicker = closeBranchPicker;
+    window.applyBranchSelection = applyBranchSelection;
+    window.quickToggleBranch = quickToggleBranch;
+    window.saveToSlot = saveToSlot;
+    window.loadFromSlot = loadFromSlot;
+    window.deleteFromSlot = deleteFromSlot;
+
+    function boot() {
+      if (isBooted) return;
+      isBooted = true;
+      loadState();
+      renderRememberedChips();
+
+      const googleBtn = document.getElementById("btn-google-signin");
+      if (googleBtn) googleBtn.onclick = function (e) { e.preventDefault(); openGoogleSignInModal(); };
+
+      const guestBtn = document.getElementById("btn-guest-signin");
+      if (guestBtn) guestBtn.onclick = function (e) { e.preventDefault(); handleScholarGuestEntry(); };
+
+      const closeX = document.getElementById("btn-close-google-modal-x");
+      if (closeX) closeX.onclick = function (e) { e.preventDefault(); closeGoogleSignInModal(); };
+
+      const closeCancel = document.getElementById("btn-close-google-modal-cancel");
+      if (closeCancel) closeCancel.onclick = function (e) { e.preventDefault(); closeGoogleSignInModal(); };
+
+      const toggleAuthPwd = document.getElementById("btn-toggle-auth-pwd");
+      if (toggleAuthPwd) toggleAuthPwd.onclick = function (e) { e.preventDefault(); togglePasswordVisibility("auth-password", "btn-toggle-auth-pwd"); };
+
+      const toggleGmailPwd = document.getElementById("btn-toggle-gmail-pwd");
+      if (toggleGmailPwd) toggleGmailPwd.onclick = function (e) { e.preventDefault(); togglePasswordVisibility("google-demo-password", "btn-toggle-gmail-pwd"); };
+
+      const emailForm = document.getElementById("email-auth-form");
+      if (emailForm) emailForm.onsubmit = handleEmailFormSubmit;
+
+      const googleForm = document.getElementById("google-demo-form");
+      if (googleForm) googleForm.onsubmit = submitGoogleSignInModal;
+
+      const importInp = document.getElementById("input-import-save-file");
+      if (importInp) importInp.onchange = handleImportChange;
+
+      const saveProfBtn = document.getElementById("btn-save-profile");
+      if (saveProfBtn) saveProfBtn.onclick = saveProfileDetails;
+
+      const mcqNextBtn = document.getElementById("btn-mcq-next");
+      if (mcqNextBtn) mcqNextBtn.onclick = nextMcqQuestion;
+
+      const quizNextBtn = document.getElementById("btn-quiz-next");
+      if (quizNextBtn) quizNextBtn.onclick = nextQuizQuestion;
+
+      const quizReplayBtn = document.getElementById("btn-quiz-replay");
+      if (quizReplayBtn) quizReplayBtn.onclick = function () { startQuizRound(); renderQuiz(); };
+
+      const closePickerBtn = document.getElementById("btn-close-branch-picker");
+      if (closePickerBtn) closePickerBtn.onclick = closeBranchPicker;
+
+      const cycleCanBtn = document.getElementById("btn-cycle-can");
+      if (cycleCanBtn) cycleCanBtn.onclick = cycleEquippedCan;
+
+      const freeRefillBtn = document.getElementById("btn-well-free-refill");
+      if (freeRefillBtn) freeRefillBtn.onclick = handleWellFreeRefill;
+
+      const coinRefillBtn = document.getElementById("btn-well-coin-refill");
+      if (coinRefillBtn) coinRefillBtn.onclick = handleWellCoinRefill;
+
+      document.querySelectorAll("[data-action='export-save']").forEach(function (el) {
+        el.onclick = exportSaveBackupFile;
+      });
+      document.querySelectorAll("[data-action='import-save']").forEach(function (el) {
+        el.onclick = triggerImportSave;
+      });
+      document.querySelectorAll("[data-action='sign-out']").forEach(function (el) {
+        el.onclick = showAuthView;
+      });
+      document.querySelectorAll("[data-action='toggle-branch']").forEach(function (el) {
+        el.onclick = quickToggleBranch;
+      });
+      document.querySelectorAll("[data-nav]").forEach(function (el) {
+        el.onclick = function () { navigateTo(el.getAttribute("data-nav")); };
+      });
+      document.querySelectorAll("[data-picker]").forEach(function (el) {
+        el.onclick = function () { openBranchPickerForTab(el.getAttribute("data-picker")); };
+      });
+      document.querySelectorAll("[data-branch]").forEach(function (el) {
+        el.onclick = function () { applyBranchSelection(el.getAttribute("data-branch")); };
+      });
+      document.querySelectorAll("[data-fc]").forEach(function (el) {
+        el.onclick = function () {
+          const act = el.getAttribute("data-fc");
+          if (act === "prev") stepFlashcard(-1);
+          else if (act === "next") stepFlashcard(1);
+          else if (act === "flip") flipFlashcard();
+        };
+      });
+      document.querySelectorAll("[data-conf]").forEach(function (el) {
+        el.onclick = function () { handleFlashcardConfidenceRating(el.getAttribute("data-conf")); };
+      });
+      document.querySelectorAll("#inventory-filter-tabs [data-inv-filter]").forEach(function (el) {
+        el.onclick = function () { setInventoryFilter(el.getAttribute("data-inv-filter")); };
+      });
+
+      if (state.signedIn) {
+        enterMainApp();
+      } else {
+        const authEl = document.getElementById("auth-view");
+        const appEl = document.getElementById("app-view");
+        if (authEl) authEl.classList.remove("hidden");
+        if (appEl) appEl.classList.add("hidden");
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", boot);
+    } else {
+      boot();
+    }
+    window.addEventListener("load", boot);
+
+    setInterval(function () {
+      if (state.signedIn && state.activeTab === "garden") {
+        renderGardenCanvases(Date.now());
+      }
+    }, 250);
+  </script>
+</body>
+</html>
