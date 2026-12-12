@@ -1,0 +1,2535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Al-Mizan Study Quest — Arabic Nahv &amp; Sarf Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    /* Configure Tailwind custom theme tokens for the scholarly parchment & emerald studio */
+    if (typeof tailwind !== "undefined") {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "system-ui", "sans-serif"],
+              arabic: ["Amiri", "Georgia", "serif"]
+            },
+            colors: {
+              parchment: "#ffffff",
+              surface: "#ffffff",
+              warm: "#f0fdf4",
+              ink: "#142219",
+              muted: "#4b6353",
+              emerald: {
+                950: "#052e16",
+                900: "#14532d",
+                800: "#166534",
+                700: "#15803d",
+                100: "#dcfce7"
+              },
+              amber: {
+                700: "#15803d",
+                100: "#dcfce7"
+              }
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    :root {
+      --bg-parchment: #ffffff;
+      --surface: #ffffff;
+      --warm: #f0fdf4;
+      --ink: #142219;
+      --ink-muted: #4b6353;
+      --emerald-900: #14532d;
+      --emerald-800: #166534;
+      --emerald-700: #15803d;
+      --emerald-100: #dcfce7;
+      --gold: #15803d;
+      --gold-light: #dcfce7;
+      --border: #bbf7d0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* Core layout & spacing rules so the UI works even if external CSS is blocked */
+    .hidden { display: none !important; }
+    button { cursor: pointer; }
+    .panel-card {
+      background: #ffffff;
+      border: 1px solid #bbf7d0;
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(20, 83, 45, 0.08);
+    }
+    .nav-pill {
+      color: #4b6353;
+      background: #f0fdf4;
+      border: 1px solid #dcfce7;
+    }
+    .nav-pill.active {
+      background: #166534;
+      color: #ffffff;
+      border-color: #166534;
+    }
+    .option-card {
+      display: block;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .option-card:hover:not(:disabled) {
+      background: #f0fdf4;
+      border-color: #15803d;
+    }
+    .option-card.is-selected {
+      background: #dcfce7;
+      border-color: #15803d;
+      font-weight: 700;
+    }
+    .option-card.is-correct {
+      background: #dcfce7;
+      border-color: #15803d;
+      color: #14532d;
+      font-weight: 700;
+    }
+    .option-card.is-wrong {
+      background: #fee2e2;
+      border-color: #b91c1c;
+      color: #991b1b;
+      font-weight: 700;
+    }
+    .arabic-text {
+      font-family: "Amiri", Georgia, serif;
+      direction: rtl;
+      line-height: 1.85;
+    }
+    .pixel-canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div id="auth-view" class="min-h-screen flex items-center justify-center p-4">
+    <div class="panel-card w-full max-w-md p-6">
+      <div class="text-center mb-5">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-800 text-white font-arabic text-3xl font-bold mb-2 shadow">
+          م
+        </div>
+        <h1 class="text-2xl font-extrabold text-emerald-950">Al-Mizan Study Quest</h1>
+        <p class="text-xs text-muted mt-1">
+          Arabic Nahv &amp; Sarf Studio · Separate Study Branches · Persistent Progress
+        </p>
+      </div>
+
+      <div id="auth-banner" class="hidden mb-4 rounded-xl px-4 py-3 text-xs font-bold"></div>
+
+      <div class="space-y-2.5 mb-5">
+        <button
+          type="button"
+          id="open-google-btn"
+          class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-warm text-ink font-semibold text-sm border border-[#d8ccb6] flex items-center justify-center gap-2.5 transition"
+        >
+          <span class="font-extrabold text-emerald-800">G</span>
+          <span>Continue with Google / Gmail</span>
+        </button>
+
+        <button
+          type="button"
+          id="guest-login-btn"
+          class="w-full py-2.5 px-4 rounded-xl bg-warm hover:bg-emerald-100 text-emerald-950 font-bold text-sm border border-[#d8ccb6] transition"
+        >
+          Continue as Scholar (Guest)
+        </button>
+      </div>
+
+      <div class="relative flex items-center justify-center my-4">
+        <div class="border-t border-[#d8ccb6] w-full"></div>
+        <span class="bg-surface px-3 text-[11px] font-bold uppercase tracking-wider text-muted whitespace-nowrap">
+          Or Email &amp; Password
+        </span>
+        <div class="border-t border-[#d8ccb6] w-full"></div>
+      </div>
+
+      <form id="auth-form" class="space-y-3.5" novalidate>
+        <div>
+          <label for="login-email" class="block text-xs font-bold uppercase tracking-wide text-emerald-900 mb-1">
+            Email or Gmail
+          </label>
+          <input
+            id="login-email"
+            type="email"
+            autocomplete="email"
+            placeholder="scholar@example.com"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d8ccb6] text-sm text-ink"
+          />
+        </div>
+
+        <div>
+          <label for="login-name" class="block text-xs font-bold uppercase tracking-wide text-emerald-900 mb-1">
+            Scholar Name (Optional)
+          </label>
+          <input
+            id="login-name"
+            type="text"
+            autocomplete="name"
+            placeholder="Your display name"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d8ccb6] text-sm text-ink"
+          />
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-xs font-bold uppercase tracking-wide text-emerald-900 mb-1">
+            Password (Min 4 Characters)
+          </label>
+          <div class="relative flex items-center">
+            <input
+              id="login-password"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Enter password (min 4 chars)"
+              class="w-full px-3.5 py-2.5 pr-16 rounded-xl bg-white border border-[#d8ccb6] text-sm text-ink"
+            />
+            <button
+              type="button"
+              id="toggle-login-pw"
+              class="absolute right-2 px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-bold"
+            >
+              Show
+            </button>
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs font-semibold text-ink cursor-pointer select-none">
+          <input id="remember-me-check" type="checkbox" checked class="rounded border-[#d8ccb6] text-emerald-800" />
+          <span>Remember me on this device</span>
+        </label>
+
+        <button
+          type="submit"
+          class="w-full py-2.5 px-4 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm shadow transition"
+        >
+          Sign In &amp; Open Studio
+        </button>
+      </form>
+
+      <div id="remembered-box" class="hidden mt-4 pt-4 border-t border-[#e6dcc8]">
+        <div class="text-[11px] font-bold uppercase tracking-wide text-muted mb-2">Remembered Scholars</div>
+        <div id="remembered-chips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div class="mt-4 pt-4 border-t border-[#e6dcc8] flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <button type="button" id="auth-export-btn" class="underline font-semibold text-emerald-800 hover:text-emerald-950">Export JSON</button>
+          <span class="text-muted">·</span>
+          <button type="button" id="auth-import-btn" class="underline font-semibold text-emerald-800 hover:text-emerald-950">Import JSON</button>
+          <input id="auth-file-input" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+        <button type="button" id="emergency-unlock-btn" class="underline font-bold text-amber-700 hover:text-amber-900">
+          Emergency Unlock
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN STUDIO SHELL                                                     -->
+  <!-- ===================================================================== -->
+  <div id="app-view" class="hidden min-h-screen flex flex-col">
+    <header class="sticky top-0 z-30 bg-surface/95 backdrop-blur border-b border-[#d8ccb6]">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-800 text-white font-arabic text-xl font-bold flex items-center justify-center shadow-sm">
+            م
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-extrabold text-base text-emerald-950">Al-Mizan Study Quest</span>
+              <span id="header-branch-pill" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300">
+                SARF
+              </span>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-muted">
+              <span id="hud-scholar-name" class="font-semibold text-ink">Scholar</span>
+              <button
+                type="button"
+                id="open-profile-btn"
+                class="px-2 py-0.5 rounded-md bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold"
+              >
+                Edit Profile
+              </button>
+              <span>·</span>
+              <span id="autosave-status" class="text-emerald-800 font-semibold">Auto-Saved</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+          <span id="hud-level-xp" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900">Lv. 1 · 0 XP</span>
+          <span id="hud-streak" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">1 Day</span>
+          <span id="hud-coins" class="px-2.5 py-1 rounded-full bg-warm text-ink border border-[#d8ccb6]">120</span>
+          <span id="hud-can" class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-900">Clay Can (3/3)</span>
+          <span id="hud-gems" class="px-2.5 py-1 rounded-full bg-purple-100 text-purple-900">0</span>
+          <button
+            type="button"
+            id="open-branch-switch-btn"
+            class="px-2.5 py-1 rounded-full bg-warm hover:bg-emerald-100 text-ink border border-[#d8ccb6]"
+          >
+            Switch Branch
+          </button>
+          <button
+            type="button"
+            id="open-saves-btn"
+            class="px-2.5 py-1 rounded-full bg-warm hover:bg-emerald-100 text-ink border border-[#d8ccb6]"
+          >
+            Save Slots &amp; JSON
+          </button>
+          <button
+            type="button"
+            id="sign-out-btn"
+            class="px-2.5 py-1 rounded-full bg-red-100 hover:bg-red-200 text-red-800"
+          >
+            Sign Out
+          </button>
+        </div>
+      </div>
+
+      <nav class="max-w-6xl mx-auto px-4 pb-2.5 flex items-center gap-1.5 overflow-x-auto text-xs font-bold">
+        <button type="button" data-nav="home" class="nav-pill active px-3 py-1.5 rounded-xl whitespace-nowrap">Study Hub</button>
+        <button type="button" data-nav="notes" class="nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap">Summarized Notes</button>
+        <button type="button" data-nav="flashcards" class="nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap">Prove-It Flashcards</button>
+        <button type="button" data-nav="mcq" class="nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap">MCQ Practice</button>
+        <button type="button" data-nav="quiz" class="nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap">Quiz Quest</button>
+        <button type="button" data-nav="milestones" class="nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap">Milestones</button>
+        <button type="button" data-nav="shop" class="nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap">Shop</button>
+        <button type="button" data-nav="inventory" class="nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap">Inventory</button>
+        <button type="button" data-nav="garden" class="nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap">Garden</button>
+      </nav>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+      <!-- TAB 1: STUDY HUB -->
+      <section id="view-home" class="space-y-6">
+        <div class="panel-card p-6">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900 mb-2">
+                Strict Branch Isolation · Nahv &amp; Sarf Separated
+              </span>
+              <h2 class="text-2xl font-extrabold text-emerald-950">Welcome to Al-Mizan Study Quest</h2>
+              <p class="text-sm text-muted mt-1 max-w-2xl">
+                Choose <strong>Nahv</strong> or <strong>Sarf</strong> whenever you open study modes so definitions, examples, flashcards, MCQs, and quizzes never mix.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button
+                type="button"
+                id="hub-select-nahv"
+                class="px-4 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold shadow"
+              >
+                Study Nahv (Syntax)
+              </button>
+              <button
+                type="button"
+                id="hub-select-sarf"
+                class="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-extrabold shadow"
+              >
+                Study Sarf (Etymology)
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
+            <button type="button" data-hub-tile="notes" class="panel-card p-4 text-left hover:border-emerald-600 transition bg-emerald-50/40">
+              <div class="text-xs font-extrabold uppercase text-emerald-800">Step 1</div>
+              <div class="text-base font-extrabold text-emerald-950 mt-0.5">Summarized Notes</div>
+              <p class="text-xs text-muted mt-1">Read concise rules &amp; Arabic examples for Nahv or Sarf.</p>
+            </button>
+            <button type="button" data-hub-tile="flashcards" class="panel-card p-4 text-left hover:border-emerald-600 transition bg-emerald-50/40">
+              <div class="text-xs font-extrabold uppercase text-emerald-800">Step 2</div>
+              <div class="text-base font-extrabold text-emerald-950 mt-0.5">Prove-It Flashcards</div>
+              <p class="text-xs text-muted mt-1">Rate confidence, flip summaries, and type your own proof.</p>
+            </button>
+            <button type="button" data-hub-tile="mcq" class="panel-card p-4 text-left hover:border-emerald-600 transition bg-emerald-50/40">
+              <div class="text-xs font-extrabold uppercase text-emerald-800">Step 3</div>
+              <div class="text-base font-extrabold text-emerald-950 mt-0.5">MCQ Practice</div>
+              <p class="text-xs text-muted mt-1">Earn +1 watering can charge, coins &amp; seeds on right answers.</p>
+            </button>
+            <button type="button" data-hub-tile="quiz" class="panel-card p-4 text-left hover:border-emerald-600 transition bg-emerald-50/40">
+              <div class="text-xs font-extrabold uppercase text-emerald-800">Step 4</div>
+              <div class="text-base font-extrabold text-emerald-950 mt-0.5">Quiz Quest</div>
+              <p class="text-xs text-muted mt-1">5-question streak rounds in your chosen branch.</p>
+            </button>
+            <button type="button" data-hub-tile="milestones" class="panel-card p-4 text-left hover:border-emerald-600 transition bg-emerald-50/40">
+              <div class="text-xs font-extrabold uppercase text-emerald-800">Rewards</div>
+              <div class="text-base font-extrabold text-emerald-950 mt-0.5">Milestones (Lv. 2–5)</div>
+              <p class="text-xs text-muted mt-1">Claim coins, gem shards, watering cans &amp; botanical seeds.</p>
+            </button>
+            <button type="button" data-hub-tile="garden" class="panel-card p-4 text-left hover:border-emerald-600 transition bg-emerald-50/40">
+              <div class="text-xs font-extrabold uppercase text-emerald-800">Live Pixel World</div>
+              <div class="text-base font-extrabold text-emerald-950 mt-0.5">Garden, Shop &amp; Inventory</div>
+              <p class="text-xs text-muted mt-1">Plant, water, and harvest specimens across 4 plots.</p>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SUMMARIZED NOTES -->
+      <section id="view-notes" class="hidden space-y-4">
+        <div class="panel-card p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-xl font-extrabold text-emerald-950">Summarized Notes · <span id="notes-active-branch-title">Sarf</span></h2>
+              <p class="text-xs text-muted mt-0.5">Showing only <strong id="notes-active-branch-desc">Sarf</strong> lessons so branches never blend.</p>
+            </div>
+            <button
+              type="button"
+              data-open-branch-for="notes"
+              class="px-3.5 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-950 text-xs font-bold border border-emerald-300"
+            >
+              Switch Nahv / Sarf
+            </button>
+          </div>
+          <div id="notes-lesson-tabs" class="flex flex-wrap gap-2 mb-5"></div>
+          <div id="notes-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: PROVE-IT FLASHCARDS -->
+      <section id="view-flashcards" class="hidden space-y-4">
+        <div class="panel-card p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-2.5">
+              <h2 class="text-xl font-extrabold text-emerald-950">Prove-It Flashcards</h2>
+              <span id="fc-branch-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900">SARF</span>
+              <span id="fc-counter" class="text-xs font-bold text-muted"></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                data-open-branch-for="flashcards"
+                class="px-3 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-950 text-xs font-bold border border-emerald-300"
+              >
+                Change Branch
+              </button>
+              <button type="button" id="fc-prev-btn" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-950 text-xs font-bold border border-emerald-200">Prev</button>
+              <button type="button" id="fc-next-btn" class="px-3 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold">Next</button>
+            </div>
+          </div>
+
+          <div id="flashcard-stage" class="rounded-2xl border border-emerald-200 bg-white p-5"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: MCQ PRACTICE -->
+      <section id="view-mcq" class="hidden space-y-4">
+        <div class="panel-card p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-2.5">
+              <h2 class="text-xl font-extrabold text-emerald-950">MCQ Practice</h2>
+              <span id="mcq-branch-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900">SARF</span>
+              <span id="mcq-counter" class="text-xs font-bold text-muted"></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                data-open-branch-for="mcq"
+                class="px-3 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-950 text-xs font-bold border border-emerald-300"
+              >
+                Change Branch
+              </button>
+              <button type="button" id="mcq-next-btn" class="px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold">
+                Next Question
+              </button>
+            </div>
+          </div>
+
+          <div id="mcq-topic-filters" class="flex flex-wrap gap-2 mb-4"></div>
+          <div id="mcq-stage" class="rounded-2xl border border-emerald-200 bg-white p-5"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: QUIZ QUEST -->
+      <section id="view-quiz" class="hidden space-y-4">
+        <div class="panel-card p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-2.5">
+              <h2 class="text-xl font-extrabold text-emerald-950">Quiz Quest (5 Questions)</h2>
+              <span id="quiz-branch-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900">SARF</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                data-open-branch-for="quiz"
+                class="px-3 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-950 text-xs font-bold border border-emerald-300"
+              >
+                Change Branch
+              </button>
+              <button
+                type="button"
+                id="quiz-new-round-btn"
+                class="px-3 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold shadow"
+              >
+                New 5-Q Round
+              </button>
+            </div>
+          </div>
+
+          <div id="quiz-stage"></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: MILESTONES -->
+      <section id="view-milestones" class="hidden space-y-4">
+        <div class="panel-card p-6">
+          <div class="mb-4">
+            <h2 class="text-xl font-extrabold text-emerald-950">Level Milestones (Lv. 2–5)</h2>
+            <p class="text-xs text-muted mt-0.5">Earn XP through study and garden care to unlock milestone rewards.</p>
+          </div>
+          <div id="milestones-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- TAB 7: SHOP -->
+      <section id="view-shop" class="hidden space-y-4">
+        <div class="panel-card p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-xl font-extrabold text-emerald-950">Scholar Shop</h2>
+              <p class="text-xs text-muted mt-0.5">Spend coins on watering cans, seeds, compost, lanterns, charms, and gem shards.</p>
+            </div>
+            <span id="shop-coin-badge" class="px-3.5 py-1.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-extrabold">Coins: 120</span>
+          </div>
+          <div id="shop-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- TAB 8: INVENTORY -->
+      <section id="view-inventory" class="hidden space-y-4">
+        <div class="panel-card p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-xl font-extrabold text-emerald-950">Scholar Inventory</h2>
+              <p class="text-xs text-muted mt-0.5">Equip watering cans, select seeds for planting, or use supplies.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-inv-tab="all" class="inv-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-800 text-white">All</button>
+              <button type="button" data-inv-tab="cans" class="inv-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-warm text-ink border border-[#d8ccb6]">Cans</button>
+              <button type="button" data-inv-tab="seeds" class="inv-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-warm text-ink border border-[#d8ccb6]">Seeds</button>
+              <button type="button" data-inv-tab="items" class="inv-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-warm text-ink border border-[#d8ccb6]">Supplies</button>
+            </div>
+          </div>
+          <div id="inventory-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- TAB 9: GARDEN -->
+      <section id="view-garden" class="hidden space-y-4">
+        <div class="panel-card p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-xl font-extrabold text-emerald-950">Living Pixel Garden</h2>
+              <p class="text-xs text-muted mt-0.5">Select a seed, plant in any of the 4 plots, water with your can, and harvest coins &amp; XP.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="well-free-btn" class="px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold">
+                Garden Well (+1 Charge)
+              </button>
+              <button type="button" id="well-coin-btn" class="px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold">
+                Full Refill (25 Coins)
+              </button>
+            </div>
+          </div>
+
+          <canvas id="garden-panorama" width="760" height="165" class="pixel-canvas w-full rounded-2xl border border-[#d8ccb6] mb-4"></canvas>
+
+          <div class="mb-4">
+            <div class="text-xs font-extrabold uppercase tracking-wide text-emerald-900 mb-2">Selected Seed for Planting</div>
+            <div id="garden-seed-selector" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div id="garden-plots-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6"></div>
+
+          <div class="pt-4 border-t border-[#e6dcc8]">
+            <h3 class="text-sm font-extrabold text-emerald-950 mb-3">Botanical Seed Index</h3>
+            <div id="botanical-index-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- BRANCH SELECTOR MODAL                                                 -->
+  <!-- ===================================================================== -->
+  <div id="branch-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="panel-card w-full max-w-md p-6">
+      <h3 class="text-lg font-extrabold text-emerald-950">Choose Your Study Branch</h3>
+      <p class="text-xs text-muted mt-1 mb-4">
+        Nahv and Sarf stay strictly separated so lessons, flashcards, MCQs, and quizzes never mix.
+      </p>
+
+      <div class="grid grid-cols-2 gap-3 mb-4">
+        <button
+          type="button"
+          id="pick-branch-nahv"
+          class="p-4 rounded-2xl bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 hover:border-sky-700 text-center transition"
+        >
+          <div class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-sky-200 text-sky-900 mb-1.5">NAHV</div>
+          <div class="font-extrabold text-sm text-ink">Nahv (Syntax)</div>
+          <div class="text-[11px] text-muted mt-1">Lessons 1–5 · Murakkab &amp; Plurals</div>
+        </button>
+
+        <button
+          type="button"
+          id="pick-branch-sarf"
+          class="p-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-200 hover:border-emerald-700 text-center transition"
+        >
+          <div class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-200 text-emerald-900 mb-1.5">SARF</div>
+          <div class="font-extrabold text-sm text-ink">Sarf (Etymology)</div>
+          <div class="text-[11px] text-muted mt-1">Lessons 1–5 · Kalimah, Fi'l &amp; Paradigms</div>
+        </button>
+      </div>
+
+      <div class="flex justify-end">
+        <button type="button" id="close-branch-modal" class="px-4 py-2 rounded-xl bg-warm hover:bg-emerald-100 text-xs font-bold text-ink border border-[#d8ccb6]">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- GOOGLE / GMAIL MODAL                                                  -->
+  <!-- ===================================================================== -->
+  <div id="google-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="panel-card w-full max-w-md p-6">
+      <h3 class="text-lg font-extrabold text-emerald-950">Continue with Google / Gmail</h3>
+      <p class="text-xs text-muted mt-1 mb-4">
+        Sign in with your Gmail address and password (min 4 characters) to load or create your study vault.
+      </p>
+      <div id="google-modal-error" class="hidden mb-3 rounded-xl px-3.5 py-2.5 text-xs font-bold bg-red-100 text-red-800 border border-red-300"></div>
+      <form id="google-modal-form" class="space-y-3" novalidate>
+        <div>
+          <label for="google-email" class="block text-xs font-bold uppercase tracking-wide text-emerald-900 mb-1">Gmail Address</label>
+          <input id="google-email" type="email" placeholder="name@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d8ccb6] text-sm text-ink" />
+        </div>
+        <div>
+          <label for="google-password" class="block text-xs font-bold uppercase tracking-wide text-emerald-900 mb-1">Password (Min 4 Chars)</label>
+          <input id="google-password" type="password" placeholder="Enter password" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d8ccb6] text-sm text-ink" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancel-google-modal" class="px-4 py-2 rounded-xl bg-warm hover:bg-emerald-100 text-xs font-bold text-ink border border-[#d8ccb6]">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold">Continue</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SAVE SLOTS & JSON MODAL                                               -->
+  <!-- ===================================================================== -->
+  <div id="saves-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="panel-card w-full max-w-lg p-6">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h3 class="text-lg font-extrabold text-emerald-950">Save Slots &amp; JSON Backup</h3>
+        <button type="button" id="close-saves-modal" class="px-3 py-1 rounded-xl bg-warm hover:bg-emerald-100 text-xs font-bold text-ink border border-[#d8ccb6]">Close</button>
+      </div>
+      <p class="text-xs text-muted mb-4">Save snapshots to 3 local slots or export/import a JSON file.</p>
+      <div id="save-slots-list" class="space-y-2.5 mb-4"></div>
+      <div class="flex flex-wrap gap-2 pt-3 border-t border-[#e6dcc8]">
+        <button type="button" id="app-export-btn" class="px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold">Export Save (.json)</button>
+        <button type="button" id="app-import-btn" class="px-3.5 py-2 rounded-xl bg-warm hover:bg-emerald-100 text-emerald-950 text-xs font-bold border border-[#d8ccb6]">Import Save (.json)</button>
+        <input id="app-file-input" type="file" accept=".json,application/json" class="hidden" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- EDIT PROFILE MODAL                                                    -->
+  <!-- ===================================================================== -->
+  <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="panel-card w-full max-w-md p-6">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h3 class="text-lg font-extrabold text-emerald-950">Edit Scholar Profile</h3>
+        <button type="button" id="close-profile-modal" class="px-3 py-1 rounded-xl bg-warm hover:bg-emerald-100 text-xs font-bold text-ink border border-[#d8ccb6]">Close</button>
+      </div>
+      <p class="text-xs text-muted mb-3">Account: <strong id="profile-email-label" class="text-ink"></strong></p>
+      <form id="profile-form" class="space-y-3">
+        <div>
+          <label for="profile-username-input" class="block text-xs font-bold uppercase tracking-wide text-emerald-900 mb-1">Display Name</label>
+          <input id="profile-username-input" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d8ccb6] text-sm text-ink" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancel-profile-btn" class="px-4 py-2 rounded-xl bg-warm hover:bg-emerald-100 text-xs font-bold text-ink border border-[#d8ccb6]">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold">Save Name</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-stack" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ===================================================================
+         CURRICULUM DATA (NAHV & SARF STRICTLY SEPARATED)
+         =================================================================== */
+      const NAHV_DATA = [
+        {
+          id: "nahv-1",
+          branch: "nahv",
+          lesson: "Lesson 1 (p. 9)",
+          topic: "Nahv Scope & Murakkab Tāmm vs. Nāqis",
+          title: "Nahv Scope & Murakkab Tāmm vs. Nāqis",
+          arabic: "مُرَكَّبٌ تَامٌّ وَمُرَكَّبٌ نَاقِصٌ",
+          transliteration: "Murakkab Tāmm vs. Murakkab Nāqis",
+          summary:
+            "Nahv examines how words join and behave in composition, contrasting Murakkab Tāmm (complete beneficial statement) with Murakkab Nāqis (incomplete compound). Word origin, formation, and derivation belong to Sarf rather than Nahv.",
+          example: "Murakkab Tāmm yields a complete statement; Murakkab Nāqis leaves a compound phrase incomplete.",
+          prompt: "How does Nahv distinguish Murakkab Tāmm from Murakkab Nāqis?",
+          modelAnswer:
+            "Murakkab Tāmm conveys a complete beneficial meaning, while Murakkab Nāqis is an incomplete compound phrase.",
+          keywords: ["murakkab", "tamm", "naqis", "complete", "incomplete", "nahv"],
+          mcq: {
+            question: "In Nahv Lesson 1 (p. 9), what distinguishes Murakkab Tāmm from Murakkab Nāqis?",
+            options: [
+              "Murakkab Tāmm conveys a complete beneficial sense; Murakkab Nāqis is incomplete",
+              "Murakkab Tāmm has no Arabic letters; Murakkab Nāqis always has ten words",
+              "Murakkab Tāmm is a past tense verb; Murakkab Nāqis is a preposition",
+              "They have identical completeness in every sentence"
+            ],
+            answerIndex: 0,
+            explanation: "Murakkab Tāmm gives a complete beneficial statement, whereas Murakkab Nāqis is incomplete."
+          }
+        },
+        {
+          id: "nahv-2",
+          branch: "nahv",
+          lesson: "Lesson 2 (pp. 12–16)",
+          topic: "Murakkab Examples",
+          title: "Murakkab Tāmm (زَيْدٌ عَالِمٌ) & Murakkab Nāqis (رَسُولُ اللهِ)",
+          arabic: "زَيْدٌ عَالِمٌ · رَسُولُ اللهِ",
+          transliteration: "Zaydun ʿĀlimun · Rasūlu Allāhi",
+          summary:
+            "In Nahv syntax, زَيْدٌ عَالِمٌ illustrates a complete nominal sentence (Murakkab Tāmm), while رَسُولُ اللهِ illustrates an incomplete compound phrase (Murakkab Nāqis).",
+          example: "زَيْدٌ عَالِمٌ states a complete predicate; رَسُولُ اللهِ forms a compound phrase.",
+          prompt: "Give the Nahv examples for Murakkab Tāmm and Murakkab Nāqis from Lesson 2.",
+          modelAnswer:
+            "زَيْدٌ عَالِمٌ is Murakkab Tāmm (complete statement), and رَسُولُ اللهِ is Murakkab Nāqis (incomplete compound).",
+          keywords: ["zaid", "alim", "rasul", "allah", "tamm", "naqis"],
+          mcq: {
+            question: "Which pair illustrates Murakkab Tāmm and Murakkab Nāqis in Nahv?",
+            options: [
+              "زَيْدٌ عَالِمٌ (Tāmm) and رَسُولُ اللهِ (Nāqis)",
+              "كِتَابٌ (Tāmm) and فِي (Nāqis)",
+              "كَتَبَ (Tāmm) and ضُرِبَ (Nāqis)",
+              "أَفْعُلٌ (Tāmm) and فِعْلَةٌ (Nāqis)"
+            ],
+            answerIndex: 0,
+            explanation: "زَيْدٌ عَالِمٌ is Murakkab Tāmm and رَسُولُ اللهِ is Murakkab Nāqis."
+          }
+        },
+        {
+          id: "nahv-3",
+          branch: "nahv",
+          lesson: "Lesson 3 (p. 21)",
+          topic: "Wāḥid, Tathniyah & Jamʿ Sālim",
+          title: "Lesson 3 (p. 21): Wāḥid/Mufrad, Tathniyah & Jamʿ Sālim",
+          arabic: "عَالِمٌ ← عَالِمَانِ ← عَالِمُونَ / عَالِمَاتٌ",
+          transliteration: "ʿĀlim → ʿĀlimāni → ʿĀlimūna / ʿĀlimātun",
+          summary:
+            "Wāḥid/Mufrad denotes one (عَالِمٌ). Tathniyah (dual) uses ـَانِ (عَالِمَانِ). Jamʿ Sālim (sound plural) uses ـُونَ for masculine (عَالِمُونَ) and ـَاتٌ in exchange of ة for feminine (عَالِمَاتٌ).",
+          example: "From عَالِمٌ: dual عَالِمَانِ, sound masculine plural عَالِمُونَ, sound feminine plural عَالِمَاتٌ.",
+          prompt: "How are Tathniyah and Jamʿ Sālim formed in Nahv Lesson 3 (p. 21)?",
+          modelAnswer:
+            "Tathniyah uses ـَانِ (عَالِمَانِ); Jamʿ Sālim uses ـُونَ (عَالِمُونَ) for masculine and ـَاتٌ in exchange of ة (عَالِمَاتٌ) for feminine.",
+          keywords: ["wahid", "mufrad", "tathniyah", "jam", "salim", "alimani", "alimuna", "alimatin"],
+          mcq: {
+            question: "In Nahv Lesson 3 (p. 21), how is feminine Jamʿ Sālim formed?",
+            options: [
+              "With ـَاتٌ in exchange of ة (e.g. عَالِمَاتٌ)",
+              "By adding ـَانِ to a past verb",
+              "By changing the word into a tense",
+              "By removing all vowels from the word"
+            ],
+            answerIndex: 0,
+            explanation: "Feminine Jamʿ Sālim uses ـَاتٌ in exchange of ة (such as عَالِمَاتٌ)."
+          }
+        },
+        {
+          id: "nahv-4",
+          branch: "nahv",
+          lesson: "Lesson 4",
+          topic: "Jamʿ Mukassar & Qillah (3–10)",
+          title: "Jamʿ Mukassar & Qillah Patterns (3–10)",
+          arabic: "رِجَالٌ · أَفْعُلٌ [أَشْهُرٌ] · أَفْعَالٌ [أَوْقَاتٌ] · أَفْعِلَةٌ [أَطْعِمَةٌ] · فِعْلَةٌ [غِلْمَةٌ]",
+          transliteration: "Rijālun · Afʿul, Afʿāl, Afʿilah, Fiʿlah",
+          summary:
+            "Jamʿ Mukassar (broken plural) alters internal structure (e.g. رِجَالٌ from رَجُلٌ). Jamʿ al-Qillah (3–10) uses four patterns: أَفْعُلٌ [أَشْهُرٌ], أَفْعَالٌ [أَوْقَاتٌ], أَفْعِلَةٌ [أَطْعِمَةٌ], فِعْلَةٌ [غِلْمَةٌ], contrasted with Jamʿ al-Kathrah.",
+          example: "Qillah (3–10): أَفْعُلٌ [أَشْهُرٌ], أَفْعَالٌ [أَوْقَاتٌ], أَفْعِلَةٌ [أَطْعِمَةٌ], فِعْلَةٌ [غِلْمَةٌ].",
+          prompt: "Name the four Jamʿ al-Qillah (3–10) patterns and an example of Jamʿ Mukassar.",
+          modelAnswer:
+            "Jamʿ Mukassar (e.g. رِجَالٌ from رَجُلٌ) and Qillah (3–10): أَفْعُلٌ [أَشْهُرٌ], أَفْعَالٌ [أَوْقَاتٌ], أَفْعِلَةٌ [أَطْعِمَةٌ], فِعْلَةٌ [غِلْمَةٌ].",
+          keywords: ["mukassar", "rijal", "rajul", "qillah", "kathrah", "ashhur", "awqat", "at'imah", "ghilmah"],
+          mcq: {
+            question: "Which lists the four Jamʿ al-Qillah (3–10) patterns and examples?",
+            options: [
+              "أَفْعُلٌ [أَشْهُرٌ], أَفْعَالٌ [أَوْقَاتٌ], أَفْعِلَةٌ [أَطْعِمَةٌ], فِعْلَةٌ [غِلْمَةٌ]",
+              "ـَانِ, ـُونَ, ـَاتٌ, فِي",
+              "كَتَبَ, كِتَابٌ, ضُرِبَ, سَمِعَ",
+              "سَيَضْرِبُ, سَوْفَ يَضْرِبُ, لَيَضْرِبُ"
+            ],
+            answerIndex: 0,
+            explanation: "The four Jamʿ al-Qillah (3–10) patterns are أَفْعُلٌ [أَشْهُرٌ], أَفْعَالٌ [أَوْقَاتٌ], أَفْعِلَةٌ [أَطْعِمَةٌ], and فِعْلَةٌ [غِلْمَةٌ]."
+          }
+        },
+        {
+          id: "nahv-5",
+          branch: "nahv",
+          lesson: "Lesson 5 (pp. 35–39)",
+          topic: "Nahv Composition Focus",
+          title: "Nahv Structural Focus (Lessons 1–5)",
+          arabic: "تَرْكِيبٌ وَإِعْرَابٌ نَحْوِيٌّ",
+          transliteration: "Nahv Composition & Structure",
+          summary:
+            "Nahv deals with sentence composition, completeness vs. incompleteness, and singular/dual/plural forms in grammatical composition, distinct from Sarf's focus on word origin, formation, and derivation.",
+          example: "Distinguishing syntactic composition (Nahv) from word origin, history, formation, and derivation (Sarf).",
+          prompt: "What is the core focus of Nahv compared to Sarf?",
+          modelAnswer:
+            "Nahv focuses on composition and grammatical structure, whereas Sarf focuses on word origin, history, formation, and derivation.",
+          keywords: ["nahv", "composition", "sarf", "origin", "formation", "derivation"],
+          mcq: {
+            question: "Which keeps Nahv distinct from Sarf?",
+            options: [
+              "Nahv governs syntactic composition; Sarf governs word origin, history, formation, and derivation",
+              "Nahv and Sarf have identical definitions",
+              "Nahv is only about three-letter past verbs",
+              "Sarf is only about sentence completeness"
+            ],
+            answerIndex: 0,
+            explanation: "Nahv governs composition, while Sarf governs word origin, history, formation, and derivation."
+          }
+        }
+      ];
+
+      const SARF_DATA = [
+        {
+          id: "sarf-1-def",
+          branch: "sarf",
+          lesson: "Lesson 1 (p. 19)",
+          topic: "Definition & Purpose of SARF",
+          title: "Definition & Purpose of SARF (Lesson 1, p. 19)",
+          arabic: "صَرْفٌ — أَصْلُ الْكَلِمَاتِ وَتَارِيخُهَا وَقَوَاعِدُ تَكْوِينِهَا وَاشْتِقَاقِهَا",
+          transliteration: "SARF (Etymology) & Purpose",
+          summary:
+            "Definition of SARF (Etymology): SARF is a branch of knowledge which deals with the origin and history of words and the rules for their formation and derivation. Purpose of SARF: The purpose of SARF is to help one to pronounce the words properly.",
+          example: "SARF deals with origin and history of words and rules for formation and derivation; purpose is to help pronounce words properly.",
+          prompt: "Give the definition and purpose of SARF from Lesson 1 (page 19).",
+          modelAnswer:
+            "SARF is a branch of knowledge which deals with the origin and history of words and the rules for their formation and derivation. Its purpose is to help one to pronounce the words properly.",
+          keywords: ["origin", "history of words", "formation", "derivation", "pronounce", "properly"],
+          mcq: {
+            question: "What is the definition and purpose of SARF in Lesson 1 (p. 19)?",
+            options: [
+              "Branch of knowledge dealing with origin and history of words and rules for formation and derivation; purpose is to help one to pronounce words properly",
+              "Study of sentence punctuation and paragraph breaks",
+              "Study of numbers and calendars",
+              "Rules for combining full paragraphs"
+            ],
+            answerIndex: 0,
+            explanation: "Lesson 1 (p. 19) defines SARF by origin, history, formation, and derivation, with the purpose of helping one pronounce words properly."
+          }
+        },
+        {
+          id: "sarf-1-kalimah",
+          branch: "sarf",
+          lesson: "Lesson 1 (p. 19)",
+          topic: "KALIMAH: ISM, FI'L, HARF",
+          title: "KALIMAH (كَلِمَة): ISM (كِتَابٌ), FI'L (كَتَبَ), HARF (فِي)",
+          arabic: "كَلِمَةٌ ← ١. اِسْمٌ (كِتَابٌ) · ٢. فِعْلٌ (كَتَبَ) · ٣. حَرْفٌ (فِي)",
+          transliteration: "Kalimah: 1. Ism (Kitāb), 2. Fi'l (Kataba), 3. Harf (Fī)",
+          summary:
+            "Definition of KALIMAH (كَلِمَة): A significant word is called KALIMAH. There are three kinds: 1. ISM (اِسْم: significant word which has not any tense in it, e.g. كِتَابٌ), 2. FI'L (فِعْل: significant word which has a tense in it, e.g. كَتَبَ), 3. HARF (حَرْف: word which completes its meaning when used with other words, e.g. فِي).",
+          example: "كِتَابٌ (no tense) = ISM; كَتَبَ (has a tense) = FI'L; فِي (completes meaning with other words) = HARF.",
+          prompt: "Define KALIMAH and state the definition and example of ISM, FI'L, and HARF from Lesson 1 (p. 19).",
+          modelAnswer:
+            "KALIMAH is a significant word. 1. ISM has not any tense in it (كِتَابٌ). 2. FI'L has a tense in it (كَتَبَ). 3. HARF completes its meaning when used with other words (فِي).",
+          keywords: ["kalimah", "significant word", "ism", "not any tense", "kitab", "fi'l", "tense", "kataba", "harf", "completes its meaning", "fi"],
+          mcq: {
+            question: "Which matches ISM, FI'L, and HARF from Lesson 1 (p. 19)?",
+            options: [
+              "ISM: no tense (كِتَابٌ) · FI'L: has a tense (كَتَبَ) · HARF: completes meaning with other words (فِي)",
+              "ISM: has a tense (فِي) · FI'L: no tense (كِتَابٌ) · HARF: past verb (كَتَبَ)",
+              "All three have a tense in them",
+              "None of them is a significant word"
+            ],
+            answerIndex: 0,
+            explanation: "ISM has no tense (كِتَابٌ), FI'L has a tense (كَتَبَ), and HARF completes its meaning when used with other words (فِي)."
+          }
+        },
+        {
+          id: "sarf-2",
+          branch: "sarf",
+          lesson: "Lesson 2 (p. 21)",
+          topic: "Aqsām al-Fi'l & Al-Sarf al-Kabīr",
+          title: "Lesson 2 (p. 21): Aqsām al-Fi'l & Al-Sarf al-Kabīr",
+          arabic: "ذَهَبَ الْوَلَدُ · قَتَلَ الْكَلْبُ الْقِطَّ · قُتِلَ الْقِطُّ",
+          transliteration: "Lāzim, Muta'addī, Ma'rūf, Majhūl · 14 Seeghahs",
+          summary:
+            "Aqsām al-Fi'l covers Lāzim (ذَهَبَ الْوَلَدُ), Muta'addī (قَتَلَ الْكَلْبُ الْقِطَّ), Ma'rūf (active), and Majhūl (قُتِلَ الْقِطُّ). Al-Sarf al-Kabīr organizes 14 Seeghahs across Māḍī, Muḍāriʿ, and Amr.",
+          example: "14 Seeghahs across Māḍī, Muḍāriʿ, and Amr; Lāzim, Muta'addī, Ma'rūf, Majhūl.",
+          prompt: "Name the three kinds of Fi'l in Al-Sarf al-Kabīr and the verb divisions in Lesson 2 (p. 21).",
+          modelAnswer:
+            "Māḍī, Muḍāriʿ, and Amr across 14 Seeghahs, plus Lāzim, Muta'addī, Ma'rūf, and Majhūl.",
+          keywords: ["lazim", "muta'addi", "ma'ruf", "majhul", "14 seeghahs", "madi", "mudari", "amr"],
+          mcq: {
+            question: "Which three kinds of Fi'l appear across the 14 Seeghahs of Al-Sarf al-Kabīr?",
+            options: [
+              "Māḍī, Muḍāriʿ, and Amr",
+              "Ism, Fi'l, and Harf",
+              "Rafʿ, Naṣb, and Jarr",
+              "Wāḥid, Tathniyah, and Jamʿ"
+            ],
+            answerIndex: 0,
+            explanation: "Al-Sarf al-Kabīr covers 14 Seeghahs across Māḍī, Muḍāriʿ, and Amr."
+          }
+        },
+        {
+          id: "sarf-3",
+          branch: "sarf",
+          lesson: "Lesson 3 (pp. 23–27)",
+          topic: "Radicals & ضَرَبَ Paradigm",
+          title: "Lesson 3 (pp. 23–27): Faa, Ain, Laam Radicals & ضَرَبَ Paradigm",
+          arabic: "فَاءٌ · عَيْنٌ · لَامٌ — ضَرَبَ · سَمِعَ · كَرُمَ",
+          transliteration: "Faa, Ain, Laam · Ḍaraba, Samiʿa, Karuma",
+          summary:
+            "Triliteral roots align with Faa, Ain, and Laam radicals, with Ain vowels shown in ضَرَبَ، سَمِعَ، كَرُمَ and the 14-form paradigm of ضَرَبَ.",
+          example: "Ain vowel variations across ضَرَبَ، سَمِعَ، كَرُمَ and the 14-form paradigm of ضَرَبَ.",
+          prompt: "Which three verbs illustrate Ain variations in Lesson 3 (pp. 23–27)?",
+          modelAnswer:
+            "ضَرَبَ، سَمِعَ، and كَرُمَ, alongside the 14-form paradigm of ضَرَبَ.",
+          keywords: ["faa", "ain", "laam", "daraba", "sami'a", "karuma", "paradigm"],
+          mcq: {
+            question: "Which three verbs illustrate Ain-vowel variations in Sarf Lesson 3?",
+            options: [
+              "ضَرَبَ، سَمِعَ، كَرُمَ",
+              "كِتَابٌ، فِي، زَيْدٌ",
+              "عَالِمَانِ، عَالِمُونَ، رِجَالٌ",
+              "أَشْهُرٌ، أَوْقَاتٌ، أَطْعِمَةٌ"
+            ],
+            answerIndex: 0,
+            explanation: "Lesson 3 features ضَرَبَ، سَمِعَ، كَرُمَ and the 14-form paradigm of ضَرَبَ."
+          }
+        },
+        {
+          id: "sarf-4",
+          branch: "sarf",
+          lesson: "Lesson 4 (pp. 29–31)",
+          topic: "Māḍī Majhūl & Negation",
+          title: "Lesson 4 (pp. 29–31): ضُرِبَ، ذُهِبَ بِهِ، مَا ضَرَبَ، مَا ضُرِبَ",
+          arabic: "ضُرِبَ · ذُهِبَ بِهِ · مَا ضَرَبَ · مَا ضُرِبَ",
+          transliteration: "Ḍuriba · Dhuhíba Bihi · Mā Ḍaraba · Mā Ḍuriba",
+          summary:
+            "Lesson 4 presents Māḍī Majhūl forms ضُرِبَ and ذُهِبَ بِهِ together with negated forms مَا ضَرَبَ and مَا ضُرِبَ.",
+          example: "ضُرِبَ، ذُهِبَ بِهِ، مَا ضَرَبَ، مَا ضُرِبَ.",
+          prompt: "List the four key forms from Sarf Lesson 4 (pp. 29–31).",
+          modelAnswer:
+            "ضُرِبَ، ذُهِبَ بِهِ، مَا ضَرَبَ، and مَا ضُرِبَ.",
+          keywords: ["duriba", "dhuhika", "ma daraba", "ma duriba", "majhul"],
+          mcq: {
+            question: "Which set comes from Sarf Lesson 4 (pp. 29–31)?",
+            options: [
+              "ضُرِبَ، ذُهِبَ بِهِ، مَا ضَرَبَ، مَا ضُرِبَ",
+              "سَيَضْرِبُ، سَوْفَ يَضْرِبُ، لَيَضْرِبُ",
+              "أَفْعُلٌ، أَفْعَالٌ، أَفْعِلَةٌ، فِعْلَةٌ",
+              "رَسُولُ اللهِ، زَيْدٌ عَالِمٌ"
+            ],
+            answerIndex: 0,
+            explanation: "Lesson 4 covers ضُرِبَ، ذُهِبَ بِهِ، مَا ضَرَبَ، and مَا ضُرِبَ."
+          }
+        },
+        {
+          id: "sarf-5",
+          branch: "sarf",
+          lesson: "Lesson 5 (pp. 33–37)",
+          topic: "Muḍāriʿ Ma'rūf & Prefixed Forms",
+          title: "Lesson 5 (pp. 33–37): أَتَيْنَ، يَضْرِبُ، Rules 1–3, لَيَضْرِبُ، سَيَضْرِبُ، سَوْفَ يَضْرِبُ",
+          arabic: "أَتَيْنَ · يَضْرِبُ · لَيَضْرِبُ · سَيَضْرِبُ · سَوْفَ يَضْرِبُ",
+          transliteration: "Atayna · Yaḍribu · Layaḍribu · Sayaḍribu · Sawfa Yaḍribu",
+          summary:
+            "Lesson 5 covers Muḍāriʿ Ma'rūf with أَتَيْنَ and يَضْرِبُ, Rules 1–3, and لَيَضْرِبُ، سَيَضْرِبُ، سَوْفَ يَضْرِبُ.",
+          example: "أَتَيْنَ، يَضْرِبُ، Rules 1–3, لَيَضْرِبُ، سَيَضْرِبُ، سَوْفَ يَضْرِبُ.",
+          prompt: "Name the forms and rules covered in Sarf Lesson 5 (pp. 33–37).",
+          modelAnswer:
+            "Muḍāriʿ Ma'rūf with أَتَيْنَ and يَضْرِبُ, Rules 1–3, and لَيَضْرِبُ، سَيَضْرِبُ، سَوْفَ يَضْرِبُ.",
+          keywords: ["atayna", "yadribu", "rules 1-3", "layadribu", "sayadribu", "sawfa yadribu"],
+          mcq: {
+            question: "Which group comes from Sarf Lesson 5 (pp. 33–37)?",
+            options: [
+              "أَتَيْنَ، يَضْرِبُ، Rules 1–3، لَيَضْرِبُ، سَيَضْرِبُ، سَوْفَ يَضْرِبُ",
+              "ضُرِبَ، ذُهِبَ بِهِ، مَا ضَرَبَ، مَا ضُرِبَ",
+              "عَالِمٌ، عَالِمَانِ، عَالِمُونَ، عَالِمَاتٌ",
+              "كِتَابٌ، كَتَبَ، فِي"
+            ],
+            answerIndex: 0,
+            explanation: "Lesson 5 covers Muḍāriʿ Ma'rūf with أَتَيْنَ، يَضْرِبُ، Rules 1–3, and لَيَضْرِبُ، سَيَضْرِبُ، سَوْفَ يَضْرِبُ."
+          }
+        }
+      ];
+
+      function getBranchData(branch) {
+        return branch === "nahv" ? NAHV_DATA : SARF_DATA;
+      }
+
+      /* ===================================================================
+         SHOP, MILESTONES & STORAGE VAULT
+         =================================================================== */
+      const SHOP_ITEMS = [
+        { id: "can_brass", type: "cans", name: "Brass Scholar Can", cost: 90, capacity: 5, desc: "Holds up to 5 watering charges." },
+        { id: "can_emerald", type: "cans", name: "Emerald Master Can", cost: 180, capacity: 8, desc: "Holds up to 8 watering charges and boosts harvest XP by 30%." },
+        { id: "seed_mint", type: "seeds", name: "Mint of Kalimah Seed", cost: 30, waters: 2, coins: 55, xp: 35, color: "#16a34a", desc: "Fast 2-water herb for quick garden harvests." },
+        { id: "seed_olive", type: "seeds", name: "Olive of Mīzān Seed", cost: 55, waters: 3, coins: 95, xp: 60, color: "#15803d", desc: "3-water scholarly olive specimen." },
+        { id: "seed_lotus", type: "seeds", name: "Golden Lotus Seed", cost: 95, waters: 3, coins: 165, xp: 100, color: "#d97706", desc: "High-reward golden lotus specimen." },
+        { id: "item_compost", type: "items", name: "Rich Humus Compost", cost: 40, desc: "Advances a planted plot by +1 growth stage." },
+        { id: "item_lantern", type: "items", name: "Scholar's Night Lantern", cost: 65, desc: "Grants +45 XP immediately when used." },
+        { id: "item_charm", type: "items", name: "Memory Charm", cost: 75, desc: "Adds +1 Day to your streak immediately." },
+        { id: "item_gem", type: "items", name: "Cut Gem Shard", cost: 110, desc: "Adds +1 Gem Shard to your vault." }
+      ];
+
+      const MILESTONE_ITEMS = [
+        { level: 2, title: "Level 2 — Novice of the Line", desc: "Claim 60 Coins and 2 Olive of Mīzān Seeds.", coins: 60, seeds: { seed_olive: 2 } },
+        { level: 3, title: "Level 3 — Keeper of Patterns", desc: "Claim 100 Coins, 2 Mint Seeds & Brass Scholar Can.", coins: 100, seeds: { seed_mint: 2 }, can: "can_brass" },
+        { level: 4, title: "Level 4 — Master of Composition", desc: "Claim 150 Coins and 2 Golden Lotus Seeds.", coins: 150, seeds: { seed_lotus: 2 } },
+        { level: 5, title: "Level 5 — Sage of Al-Mizan", desc: "Claim 250 Coins, 1 Gem Shard & Emerald Master Can.", coins: 250, gems: 1, seeds: { seed_lotus: 2 }, can: "can_emerald" }
+      ];
+
+      const STORAGE_KEY = "almizan_studio_vault_v2";
+      const vault = {
+        accounts: {},
+        remembered: [],
+        activeEmail: null
+      };
+
+      /* FNV-1a hash helper for local per-account password verification */
+      function hashPw(email, pw) {
+        const str = "almizan|" + String(email || "").trim().toLowerCase() + "|" + String(pw);
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619) >>> 0;
+        }
+        return h.toString(16);
+      }
+
+      function makeAccount(email, name, pwHash, isGuest) {
+        return {
+          email: isGuest ? "guest@almizan.local" : String(email).trim().toLowerCase(),
+          name: (name && name.trim()) || (isGuest ? "Scholar (Guest)" : String(email).split("@")[0]),
+          isGuest: Boolean(isGuest),
+          pwHash: pwHash || null,
+          rememberSession: true,
+          branch: "sarf",
+          xp: 0,
+          streak: 1,
+          coins: 120,
+          gems: 0,
+          equippedCan: "can_clay",
+          canCharges: 3,
+          selectedSeed: "seed_mint",
+          inventory: { can_clay: 1, seed_mint: 2, seed_olive: 1, item_compost: 1 },
+          claimedMilestones: [],
+          studiedNotes: [],
+          fcRatings: {},
+          plots: [
+            { seedId: null, growth: 0, watered: false },
+            { seedId: null, growth: 0, watered: false },
+            { seedId: null, growth: 0, watered: false },
+            { seedId: null, growth: 0, watered: false }
+          ],
+          saveSlots: [null, null, null]
+        };
+      }
+
+      function saveVault() {
+        try {
+          if (state.acc && state.acc.email) {
+            vault.accounts[state.acc.email] = state.acc;
+            if (!state.acc.isGuest && state.acc.rememberSession !== false) {
+              vault.activeEmail = state.acc.email;
+            }
+          }
+          const raw = JSON.stringify(vault);
+          try { localStorage.setItem(STORAGE_KEY, raw); } catch (_) {}
+          try { sessionStorage.setItem(STORAGE_KEY, raw); } catch (_) {}
+          const statusEl = document.getElementById("autosave-status");
+          if (statusEl) {
+            statusEl.textContent = "Auto-Saved";
+          }
+        } catch (err) {
+          console.error("Failed to save vault:", err);
+        }
+      }
+
+      function normalizeAccount(rawAcc, fallbackEmail, fallbackName) {
+        const base = makeAccount(fallbackEmail || (rawAcc && rawAcc.email) || "scholar@example.com", fallbackName || (rawAcc && rawAcc.name), rawAcc && rawAcc.pwHash, Boolean(rawAcc && rawAcc.isGuest));
+        const merged = {
+          ...base,
+          ...(rawAcc || {}),
+          branch: rawAcc && rawAcc.branch === "nahv" ? "nahv" : "sarf",
+          xp: Math.max(0, Number((rawAcc && rawAcc.xp) ?? base.xp) || 0),
+          streak: Math.max(1, Number((rawAcc && rawAcc.streak) ?? base.streak) || 1),
+          coins: Math.max(0, Number((rawAcc && rawAcc.coins) ?? base.coins) || 0),
+          gems: Math.max(0, Number((rawAcc && rawAcc.gems) ?? base.gems) || 0),
+          equippedCan: (rawAcc && rawAcc.equippedCan) || base.equippedCan,
+          selectedSeed: (rawAcc && rawAcc.selectedSeed) || base.selectedSeed,
+          inventory: {
+            ...base.inventory,
+            ...((rawAcc && rawAcc.inventory && typeof rawAcc.inventory === "object") ? rawAcc.inventory : {})
+          },
+          claimedMilestones: Array.isArray(rawAcc && rawAcc.claimedMilestones) ? rawAcc.claimedMilestones : [],
+          studiedNotes: Array.isArray(rawAcc && rawAcc.studiedNotes) ? rawAcc.studiedNotes : [],
+          fcRatings: rawAcc && rawAcc.fcRatings && typeof rawAcc.fcRatings === "object" ? rawAcc.fcRatings : {},
+          plots: Array.isArray(rawAcc && rawAcc.plots) && rawAcc.plots.length === 4
+            ? rawAcc.plots.map((p) => ({
+                seedId: (p && p.seedId) || null,
+                growth: Math.max(0, Number(p && p.growth) || 0),
+                watered: Boolean(p && p.watered)
+              }))
+            : base.plots,
+          saveSlots: Array.isArray(rawAcc && rawAcc.saveSlots) && rawAcc.saveSlots.length === 3
+            ? rawAcc.saveSlots
+            : [null, null, null]
+        };
+        const cap = canCapacity(merged.equippedCan);
+        const rawCharges = Number((rawAcc && rawAcc.canCharges) ?? cap);
+        merged.canCharges = Math.max(0, Math.min(cap, Number.isFinite(rawCharges) ? rawCharges : cap));
+        return merged;
+      }
+
+      function loadVault() {
+        let raw = null;
+        try { raw = localStorage.getItem(STORAGE_KEY); } catch (_) {}
+        if (!raw) {
+          try { raw = sessionStorage.getItem(STORAGE_KEY); } catch (_) {}
+        }
+        if (!raw) return;
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            const rawAccounts = parsed.accounts && typeof parsed.accounts === "object" ? parsed.accounts : {};
+            const hydrated = {};
+            Object.entries(rawAccounts).forEach(([k, v]) => {
+              hydrated[k] = normalizeAccount(v, k, v && v.name);
+            });
+            vault.accounts = hydrated;
+            vault.remembered = Array.isArray(parsed.remembered) ? parsed.remembered : [];
+            vault.activeEmail = parsed.activeEmail || null;
+          }
+        } catch (err) {
+          console.error("Failed to parse saved vault:", err);
+        }
+      }
+
+      /* ===================================================================
+         APP RUNTIME STATE
+         =================================================================== */
+      const state = {
+        acc: null,
+        tab: "home",
+        pendingTab: null,
+        notesFilter: "all",
+        fcIdx: 0,
+        fcFlipped: false,
+        mcqFilter: "all",
+        mcqIdx: 0,
+        mcqChoice: null,
+        mcqLocked: false,
+        quizList: [],
+        quizIdx: 0,
+        quizScore: 0,
+        quizStreak: 0,
+        quizChoice: null,
+        quizLocked: false,
+        quizDone: false,
+        invFilter: "all",
+        tick: 0
+      };
+
+      function toast(msg, kind = "ok") {
+        const stack = document.getElementById("toast-stack");
+        const el = document.createElement("div");
+        const colors = kind === "err" ? "bg-red-800 text-white" : kind === "warn" ? "bg-amber-800 text-white" : "bg-emerald-900 text-white";
+        el.className = `${colors} px-4 py-2.5 rounded-xl text-xs font-bold shadow-lg`;
+        el.textContent = msg;
+        stack.appendChild(el);
+        setTimeout(() => el.remove(), 2700);
+      }
+
+      function setAuthBanner(msg, isError) {
+        const box = document.getElementById("auth-banner");
+        if (!msg) {
+          box.classList.add("hidden");
+          return;
+        }
+        box.textContent = msg;
+        box.className = isError
+          ? "mb-4 rounded-xl px-4 py-3 text-xs font-bold bg-red-100 text-red-800 border border-red-300"
+          : "mb-4 rounded-xl px-4 py-3 text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300";
+      }
+
+      function levelFromXp(xp) {
+        return Math.max(1, Math.floor(Math.max(0, Number(xp) || 0) / 100) + 1);
+      }
+
+      function canCapacity(canId) {
+        if (canId === "can_emerald") return 8;
+        if (canId === "can_brass") return 5;
+        return 3;
+      }
+
+      function canName(canId) {
+        if (canId === "can_emerald") return "Emerald Master Can";
+        if (canId === "can_brass") return "Brass Scholar Can";
+        return "Clay Can";
+      }
+
+      function commitAccount() {
+        if (!state.acc) return;
+        state.acc = normalizeAccount(state.acc, state.acc.email, state.acc.name);
+        vault.accounts[state.acc.email] = state.acc;
+        if (!state.acc.isGuest && state.acc.rememberSession !== false) {
+          vault.activeEmail = state.acc.email;
+        }
+        saveVault();
+        refreshHud();
+      }
+
+      function addXp(pts, reason) {
+        if (!state.acc) return;
+        const beforeLv = levelFromXp(state.acc.xp);
+        state.acc.xp = (state.acc.xp || 0) + pts;
+        const afterLv = levelFromXp(state.acc.xp);
+        commitAccount();
+        if (afterLv > beforeLv) {
+          toast(`Level Up! Reached Level ${afterLv} (+${pts} XP)`);
+        } else if (reason) {
+          toast(`+${pts} XP · ${reason}`);
+        }
+      }
+
+      /* ===================================================================
+         AUTHENTICATION HANDLERS
+         =================================================================== */
+      function signInEmail(emailRaw, nameRaw, pwRaw, remember) {
+        const email = String(emailRaw || "").trim().toLowerCase();
+        const pw = String(pwRaw || "");
+        const existing = vault.accounts[email];
+        const allowSavedLogin = remember !== false && existing && existing.rememberSession !== false && existing.pwHash && (!pw || pw.length === 0);
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          return { ok: false, err: "Please enter a valid email or Gmail address." };
+        }
+        if (!allowSavedLogin && pw.length < 4) {
+          return { ok: false, err: "Password is required and must be at least 4 characters." };
+        }
+
+        const h = allowSavedLogin ? existing.pwHash : hashPw(email, pw);
+        if (existing) {
+          if (!allowSavedLogin && existing.pwHash && existing.pwHash !== h) {
+            return { ok: false, err: `Incorrect password for ${email}.` };
+          }
+          existing.pwHash = h;
+          existing.rememberSession = remember !== false;
+          if (nameRaw && nameRaw.trim()) existing.name = nameRaw.trim();
+          existing.isGuest = false;
+          state.acc = existing;
+        } else {
+          state.acc = makeAccount(email, nameRaw, h, false);
+          state.acc.rememberSession = remember !== false;
+          vault.accounts[email] = state.acc;
+        }
+        if (remember !== false && !vault.remembered.includes(email)) {
+          vault.remembered.unshift(email);
+        } else if (remember === false) {
+          vault.remembered = vault.remembered.filter((x) => x !== email);
+        }
+        vault.activeEmail = remember !== false ? email : null;
+        saveVault();
+        launchStudio(`Welcome back, ${state.acc.name}!`);
+        return { ok: true };
+      }
+
+      function signInGuest() {
+        const guestKey = "guest@almizan.local";
+        if (!vault.accounts[guestKey]) {
+          vault.accounts[guestKey] = makeAccount(guestKey, "Scholar (Guest)", null, true);
+        }
+        state.acc = vault.accounts[guestKey];
+        vault.activeEmail = guestKey;
+        saveVault();
+        launchStudio("Entered as Scholar (Guest)");
+      }
+
+      function emergencyEnter() {
+        const first = vault.remembered[0];
+        if (first && vault.accounts[first]) {
+          state.acc = vault.accounts[first];
+          launchStudio(`Unlocked ${state.acc.name}`);
+          return;
+        }
+        signInGuest();
+      }
+
+      function launchStudio(msg) {
+        state.tab = "home";
+        state.fcIdx = 0;
+        state.fcFlipped = false;
+        state.mcqIdx = 0;
+        state.mcqChoice = null;
+        state.mcqLocked = false;
+        buildQuizRound(false);
+
+        document.getElementById("auth-view").classList.add("hidden");
+        document.getElementById("app-view").classList.remove("hidden");
+        setNavTab("home", false);
+        refreshHud();
+        renderAll();
+        if (msg) toast(msg);
+      }
+
+      function signOut() {
+        if (state.acc) {
+          state.acc.rememberSession = false;
+        }
+        commitAccount();
+        vault.activeEmail = null;
+        saveVault();
+        state.acc = null;
+        document.getElementById("app-view").classList.add("hidden");
+        document.getElementById("auth-view").classList.remove("hidden");
+        document.getElementById("login-password").value = "";
+        setAuthBanner("Signed out. Click a remembered scholar chip or sign in again.", false);
+        renderRemembered();
+      }
+
+      function renderRemembered() {
+        const box = document.getElementById("remembered-box");
+        const wrap = document.getElementById("remembered-chips");
+        if (!box || !wrap) return;
+        wrap.innerHTML = "";
+        if (!Array.isArray(vault.remembered) || !vault.remembered.length) {
+          box.classList.add("hidden");
+          return;
+        }
+        box.classList.remove("hidden");
+        vault.remembered.forEach((em) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300";
+          b.textContent = em;
+          b.addEventListener("click", () => {
+            const acct = vault.accounts[em];
+            if (acct && acct.pwHash) {
+              acct.rememberSession = true;
+              vault.activeEmail = em;
+              state.acc = acct;
+              saveVault();
+              launchStudio(`Welcome back, ${acct.name}!`);
+              return;
+            }
+            document.getElementById("login-email").value = em;
+            if (acct && acct.name) {
+              document.getElementById("login-name").value = acct.name;
+            }
+            const pw = document.getElementById("login-password");
+            pw.value = "";
+            pw.focus();
+            setAuthBanner(`Filled ${em}. Type your password (min 4 chars).`, false);
+          });
+          wrap.appendChild(b);
+        });
+      }
+
+      /* ===================================================================
+         BRANCH MODAL & NAVIGATION
+         =================================================================== */
+      function openBranchModal(targetTab) {
+        state.pendingTab = targetTab || null;
+        document.getElementById("branch-modal").classList.remove("hidden");
+      }
+
+      function closeBranchModal() {
+        state.pendingTab = null;
+        document.getElementById("branch-modal").classList.add("hidden");
+      }
+
+      function chooseBranch(branch) {
+        if (!state.acc) return;
+        state.acc.branch = branch === "nahv" ? "nahv" : "sarf";
+        state.notesFilter = "all";
+        state.fcIdx = 0;
+        state.fcFlipped = false;
+        state.mcqFilter = "all";
+        state.mcqIdx = 0;
+        state.mcqChoice = null;
+        state.mcqLocked = false;
+        buildQuizRound(false);
+        commitAccount();
+
+        const next = state.pendingTab;
+        closeBranchModal();
+        if (next) setNavTab(next, false);
+        renderAll();
+        toast(`Active branch: ${state.acc.branch === "nahv" ? "Nahv (Syntax)" : "Sarf (Etymology)"}`);
+      }
+
+      function setNavTab(tabName, promptBranch) {
+        const gated = ["notes", "flashcards", "mcq", "quiz"];
+        if (promptBranch && gated.includes(tabName)) {
+          openBranchModal(tabName);
+          return;
+        }
+        state.tab = tabName;
+        document.querySelectorAll("[data-nav]").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-nav") === tabName);
+        });
+        const allViews = ["home", "notes", "flashcards", "mcq", "quiz", "milestones", "shop", "inventory", "garden"];
+        allViews.forEach((v) => {
+          document.getElementById("view-" + v).classList.toggle("hidden", v !== tabName);
+        });
+        if (tabName === "garden") drawGarden();
+      }
+
+      /* ===================================================================
+         HUD & STUDY RENDERERS
+         =================================================================== */
+      function refreshHud() {
+        const acc = state.acc;
+        if (!acc) return;
+        const isNahv = acc.branch === "nahv";
+        const pill = document.getElementById("header-branch-pill");
+        pill.textContent = isNahv ? "NAHV" : "SARF";
+        pill.className = isNahv
+          ? "px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-sky-100 text-sky-900 border border-sky-300"
+          : "px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300";
+
+        document.getElementById("hud-scholar-name").textContent = acc.name;
+        document.getElementById("hud-level-xp").textContent = `Lv. ${levelFromXp(acc.xp)} · ${acc.xp} XP`;
+        document.getElementById("hud-streak").textContent = `${acc.streak} ${acc.streak === 1 ? "Day" : "Days"}`;
+        document.getElementById("hud-coins").textContent = `${acc.coins}`;
+        document.getElementById("hud-can").textContent = `${canName(acc.equippedCan)} (${acc.canCharges}/${canCapacity(acc.equippedCan)})`;
+        document.getElementById("hud-gems").textContent = `${acc.gems || 0}`;
+        document.getElementById("shop-coin-badge").textContent = `Coins: ${acc.coins}`;
+      }
+
+      function renderNotes() {
+        const acc = state.acc;
+        if (!acc) return;
+        const branch = acc.branch === "nahv" ? "nahv" : "sarf";
+        const items = getBranchData(branch).filter((d) => d.branch === branch);
+        const label = branch === "nahv" ? "Nahv" : "Sarf";
+
+        document.getElementById("notes-active-branch-title").textContent = label;
+        document.getElementById("notes-active-branch-desc").textContent = label;
+
+        const tabsEl = document.getElementById("notes-lesson-tabs");
+        tabsEl.innerHTML = "";
+
+        const makeFilterBtn = (key, text) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          const active = state.notesFilter === key;
+          b.className = active
+            ? "px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-800 text-white"
+            : "px-3 py-1.5 rounded-xl text-xs font-bold bg-warm text-ink border border-[#d8ccb6]";
+          b.textContent = text;
+          b.addEventListener("click", () => {
+            state.notesFilter = key;
+            renderNotes();
+          });
+          tabsEl.appendChild(b);
+        };
+
+        makeFilterBtn("all", `All ${label} (${items.length})`);
+        items.forEach((it) => makeFilterBtn(it.id, it.lesson));
+
+        const shown = state.notesFilter === "all" ? items : items.filter((it) => it.id === state.notesFilter);
+        const grid = document.getElementById("notes-cards-grid");
+        grid.innerHTML = "";
+
+        shown.forEach((it) => {
+          const done = (acc.studiedNotes || []).includes(it.id);
+          const card = document.createElement("article");
+          card.className = "rounded-2xl bg-parchment/60 border border-[#d8ccb6] p-4 flex flex-col justify-between gap-3";
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${branch === "nahv" ? "bg-sky-100 text-sky-900" : "bg-emerald-100 text-emerald-900"}">${it.lesson}</span>
+                <span class="text-xs font-bold ${done ? "text-emerald-800" : "text-muted"}">${done ? "Studied" : "Unread"}</span>
+              </div>
+              <h3 class="text-base font-extrabold text-ink mb-2">${it.title}</h3>
+              <div class="arabic-text text-xl font-bold text-emerald-950 bg-white rounded-xl px-3 py-2 border border-[#e6dcc8] mb-2">${it.arabic}</div>
+              <p class="text-sm text-ink leading-relaxed">${it.summary}</p>
+              <p class="text-xs text-muted mt-2"><strong>Example / Rule:</strong> ${it.example}</p>
+            </div>
+          `;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = done
+            ? "self-start px-3.5 py-1.5 rounded-xl bg-warm text-ink text-xs font-bold border border-[#d8ccb6]"
+            : "self-start px-3.5 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold";
+          btn.textContent = done ? "Re-Read (+5 XP)" : "Mark Studied (+20 XP)";
+          btn.addEventListener("click", () => {
+            if (!Array.isArray(acc.studiedNotes)) acc.studiedNotes = [];
+            if (!acc.studiedNotes.includes(it.id)) {
+              acc.studiedNotes.push(it.id);
+              addXp(20, `${it.lesson} Studied`);
+            } else {
+              addXp(5, `${it.lesson} Reviewed`);
+            }
+            renderNotes();
+          });
+          card.appendChild(btn);
+          grid.appendChild(card);
+        });
+      }
+
+      function renderFlashcards() {
+        const acc = state.acc;
+        if (!acc) return;
+        const branch = acc.branch === "nahv" ? "nahv" : "sarf";
+        const deck = getBranchData(branch).filter((d) => d.branch === branch);
+        if (state.fcIdx >= deck.length) state.fcIdx = 0;
+        const card = deck[state.fcIdx];
+
+        const badge = document.getElementById("fc-branch-badge");
+        badge.textContent = branch.toUpperCase();
+        badge.className = branch === "nahv"
+          ? "px-3 py-1 rounded-full text-xs font-extrabold bg-sky-100 text-sky-900"
+          : "px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900";
+        document.getElementById("fc-counter").textContent = `Card ${state.fcIdx + 1} / ${deck.length} · ${card.lesson}`;
+
+        const rating = (acc.fcRatings && acc.fcRatings[card.id]) || "Unrated";
+        const stage = document.getElementById("flashcard-stage");
+        stage.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">${card.topic}</span>
+            <span class="text-xs font-bold text-muted">Status: ${rating}</span>
+          </div>
+          <div class="arabic-text text-3xl font-bold text-emerald-950 text-center bg-parchment rounded-2xl py-4 px-3 border border-[#d8ccb6] mb-3">${card.arabic}</div>
+          <p class="text-base font-extrabold text-ink mb-3">${card.prompt}</p>
+
+          <button type="button" id="fc-flip-toggle" class="px-3.5 py-2 rounded-xl bg-warm hover:bg-emerald-100 text-xs font-bold text-ink border border-[#d8ccb6]">
+            ${state.fcFlipped ? "Hide Summary & Model Answer" : "Flip Summary & Model Answer"}
+          </button>
+
+          <div id="fc-back-box" class="${state.fcFlipped ? "" : "hidden"} mt-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
+            <div class="text-xs font-extrabold uppercase text-emerald-900">Summary</div>
+            <p class="text-sm text-ink">${card.summary}</p>
+            <div class="text-xs font-extrabold uppercase text-emerald-900 pt-1">Model Answer</div>
+            <p class="text-sm font-semibold text-emerald-950">${card.modelAnswer}</p>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-[#e6dcc8]">
+            <div class="text-xs font-bold text-muted mb-2">Rate Confidence:</div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-rate="Needs Review" class="fc-rate px-3 py-1.5 rounded-xl bg-warm text-xs font-bold border border-[#d8ccb6]">Needs Review (+5 XP)</button>
+              <button type="button" data-rate="Getting There" class="fc-rate px-3 py-1.5 rounded-xl bg-warm text-xs font-bold border border-[#d8ccb6]">Getting There (+10 XP)</button>
+              <button type="button" data-rate="Mastered" class="fc-rate px-3 py-1.5 rounded-xl bg-emerald-800 text-white text-xs font-bold">Mastered (+15 XP)</button>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-dashed border-[#d8ccb6]">
+            <label for="prove-input" class="block text-xs font-extrabold text-emerald-950 mb-1.5">
+              Prove-It Check (Explain in your own words):
+            </label>
+            <textarea id="prove-input" rows="2" placeholder="Type key points or your explanation..." class="w-full px-3 py-2 rounded-xl border border-[#d8ccb6] bg-white text-sm"></textarea>
+            <div class="mt-2 flex items-center gap-3 flex-wrap">
+              <button type="button" id="prove-check-btn" class="px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold">
+                Verify Prove-It (+15 XP)
+              </button>
+              <span id="prove-feedback" class="text-xs font-bold"></span>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("fc-flip-toggle").addEventListener("click", () => {
+          state.fcFlipped = !state.fcFlipped;
+          renderFlashcards();
+        });
+
+        stage.querySelectorAll(".fc-rate").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const r = btn.getAttribute("data-rate");
+            if (!acc.fcRatings) acc.fcRatings = {};
+            acc.fcRatings[card.id] = r;
+            addXp(r === "Mastered" ? 15 : r === "Getting There" ? 10 : 5, `Flashcard: ${r}`);
+            renderFlashcards();
+          });
+        });
+
+        document.getElementById("prove-check-btn").addEventListener("click", () => {
+          const val = String(document.getElementById("prove-input").value || "").trim().toLowerCase();
+          const fb = document.getElementById("prove-feedback");
+          if (val.length < 6) {
+            fb.className = "text-xs font-bold text-red-700";
+            fb.textContent = "Write at least 6 characters to verify your explanation.";
+            return;
+          }
+          const hits = (card.keywords || []).filter((k) => val.includes(k.toLowerCase()));
+          if (hits.length >= 1 || val.length >= 22) {
+            fb.className = "text-xs font-bold text-emerald-800";
+            fb.textContent = `Verified! Key matches: ${hits.length ? hits.join(", ") : "thorough explanation"}.`;
+            state.fcFlipped = true;
+            document.getElementById("fc-back-box").classList.remove("hidden");
+            addXp(15, "Prove-It Verified");
+          } else {
+            fb.className = "text-xs font-bold text-amber-800";
+            fb.textContent = "Good attempt — check the model answer and try again.";
+          }
+        });
+      }
+
+      function renderMcq() {
+        const acc = state.acc;
+        if (!acc) return;
+        const branch = acc.branch === "nahv" ? "nahv" : "sarf";
+        const allItems = getBranchData(branch).filter((d) => d.branch === branch && d.mcq);
+
+        const badge = document.getElementById("mcq-branch-badge");
+        badge.textContent = branch.toUpperCase();
+        badge.className = branch === "nahv"
+          ? "px-3 py-1 rounded-full text-xs font-extrabold bg-sky-100 text-sky-900"
+          : "px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900";
+
+        const filtersEl = document.getElementById("mcq-topic-filters");
+        filtersEl.innerHTML = "";
+        const addChip = (key, label) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = state.mcqFilter === key
+            ? "px-3 py-1 rounded-xl text-xs font-bold bg-emerald-800 text-white"
+            : "px-3 py-1 rounded-xl text-xs font-bold bg-warm text-ink border border-[#d8ccb6]";
+          b.textContent = label;
+          b.addEventListener("click", () => {
+            state.mcqFilter = key;
+            state.mcqIdx = 0;
+            state.mcqChoice = null;
+            state.mcqLocked = false;
+            renderMcq();
+          });
+          filtersEl.appendChild(b);
+        };
+        addChip("all", "All Lessons");
+        allItems.forEach((it) => addChip(it.id, it.lesson));
+
+        const pool = state.mcqFilter === "all" ? allItems : allItems.filter((it) => it.id === state.mcqFilter);
+        if (state.mcqIdx >= pool.length) state.mcqIdx = 0;
+        const current = pool[state.mcqIdx];
+        document.getElementById("mcq-counter").textContent = `Question ${state.mcqIdx + 1} / ${pool.length} · ${current.lesson}`;
+
+        const stage = document.getElementById("mcq-stage");
+        let optsHtml = "";
+        current.mcq.options.forEach((txt, i) => {
+          let cls = "option-card w-full text-left px-4 py-3 rounded-xl border border-[#d8ccb6] bg-white text-sm font-medium mb-2";
+          if (state.mcqLocked) {
+            if (i === current.mcq.answerIndex) cls += " is-correct";
+            else if (i === state.mcqChoice) cls += " is-wrong";
+          } else if (i === state.mcqChoice) {
+            cls += " is-selected";
+          }
+          optsHtml += `<button type="button" data-mcq-opt="${i}" class="${cls}" ${state.mcqLocked ? "disabled" : ""}>${String.fromCharCode(65 + i)}. ${txt}</button>`;
+        });
+
+        let fbHtml = "";
+        if (state.mcqLocked) {
+          const ok = state.mcqChoice === current.mcq.answerIndex;
+          fbHtml = `
+            <div class="mt-3 p-3.5 rounded-xl border text-xs sm:text-sm ${ok ? "bg-emerald-50 border-emerald-200 text-emerald-950" : "bg-red-50 border-red-200 text-red-900"}">
+              <strong>${ok ? "Correct!" : "Review:"}</strong> ${current.mcq.explanation}
+            </div>
+          `;
+        }
+
+        stage.innerHTML = `
+          <div class="text-xs font-bold text-muted mb-1">${current.lesson} · ${current.topic}</div>
+          <p class="text-base font-extrabold text-ink mb-3">${current.mcq.question}</p>
+          <div>${optsHtml}</div>
+          ${!state.mcqLocked ? `<button type="button" id="mcq-lock-btn" class="mt-2 px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold disabled:opacity-40" ${state.mcqChoice === null ? "disabled" : ""}>Lock In Answer</button>` : ""}
+          ${fbHtml}
+        `;
+
+        if (!state.mcqLocked) {
+          stage.querySelectorAll("[data-mcq-opt]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.mcqChoice = Number(btn.getAttribute("data-mcq-opt"));
+              renderMcq();
+            });
+          });
+          const lockBtn = document.getElementById("mcq-lock-btn");
+          if (lockBtn) {
+            lockBtn.addEventListener("click", () => {
+              state.mcqLocked = true;
+              if (state.mcqChoice === current.mcq.answerIndex) {
+                const cap = canCapacity(acc.equippedCan);
+                if (acc.canCharges < cap) acc.canCharges += 1;
+                acc.coins = (acc.coins || 0) + 15;
+                if (state.mcqIdx % 2 === 0) {
+                  acc.inventory.seed_mint = (acc.inventory.seed_mint || 0) + 1;
+                  addXp(20, "MCQ Correct · +1 Can Charge & +1 Mint Seed");
+                } else {
+                  addXp(20, "MCQ Correct · +1 Can Charge & +15 Coins");
+                }
+              } else {
+                commitAccount();
+                toast("Check the explanation and try the next question!", "warn");
+              }
+              renderMcq();
+            });
+          }
+        }
+      }
+
+      function buildQuizRound(reRender) {
+        const branch = state.acc && state.acc.branch === "nahv" ? "nahv" : "sarf";
+        const pool = getBranchData(branch).filter((d) => d.branch === branch && d.mcq);
+        const list = [];
+        for (let i = 0; i < 5; i++) list.push(pool[i % pool.length]);
+        state.quizList = list;
+        state.quizIdx = 0;
+        state.quizScore = 0;
+        state.quizStreak = 0;
+        state.quizChoice = null;
+        state.quizLocked = false;
+        state.quizDone = false;
+        if (reRender && state.acc) renderQuiz();
+      }
+
+      function renderQuiz() {
+        const acc = state.acc;
+        if (!acc) return;
+        const branch = acc.branch === "nahv" ? "nahv" : "sarf";
+        const badge = document.getElementById("quiz-branch-badge");
+        badge.textContent = branch.toUpperCase();
+        badge.className = branch === "nahv"
+          ? "px-3 py-1 rounded-full text-xs font-extrabold bg-sky-100 text-sky-900"
+          : "px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900";
+
+        const stage = document.getElementById("quiz-stage");
+        if (state.quizDone) {
+          stage.innerHTML = `
+            <div class="text-center py-6 px-4 rounded-2xl bg-parchment border border-[#d8ccb6]">
+              <div class="text-xs font-extrabold uppercase text-amber-700">Round Complete</div>
+              <h3 class="text-2xl font-extrabold text-emerald-950 mt-1">Score: ${state.quizScore} / ${state.quizList.length}</h3>
+              <p class="text-xs text-muted mt-1 mb-4">Best Streak This Round: ${state.quizStreak}</p>
+              <button type="button" id="quiz-again-btn" class="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold">
+                Start Another 5-Question Round
+              </button>
+            </div>
+          `;
+          document.getElementById("quiz-again-btn").addEventListener("click", () => buildQuizRound(true));
+          return;
+        }
+
+        const q = state.quizList[state.quizIdx];
+        let opts = "";
+        q.mcq.options.forEach((t, i) => {
+          let cls = "option-card w-full text-left px-4 py-3 rounded-xl border border-[#d8ccb6] bg-white text-sm font-medium mb-2";
+          if (state.quizLocked) {
+            if (i === q.mcq.answerIndex) cls += " is-correct";
+            else if (i === state.quizChoice) cls += " is-wrong";
+          } else if (i === state.quizChoice) {
+            cls += " is-selected";
+          }
+          opts += `<button type="button" data-q-opt="${i}" class="${cls}" ${state.quizLocked ? "disabled" : ""}>${String.fromCharCode(65 + i)}. ${t}</button>`;
+        });
+
+        stage.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-2 text-xs font-bold">
+            <span class="text-muted">Question ${state.quizIdx + 1} / ${state.quizList.length} · ${q.lesson}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Streak: ${state.quizStreak} · Score: ${state.quizScore}</span>
+          </div>
+          <p class="text-base font-extrabold text-ink mb-3">${q.mcq.question}</p>
+          <div>${opts}</div>
+          ${
+            !state.quizLocked
+              ? `<button type="button" id="quiz-sub-btn" class="mt-2 px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold disabled:opacity-40" ${state.quizChoice === null ? "disabled" : ""}>Submit Answer</button>`
+              : `
+                <div class="mt-3 p-3 rounded-xl text-xs sm:text-sm border ${state.quizChoice === q.mcq.answerIndex ? "bg-emerald-50 border-emerald-200 text-emerald-950" : "bg-red-50 border-red-200 text-red-900"}">${q.mcq.explanation}</div>
+                <button type="button" id="quiz-next-btn" class="mt-3 px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold">${state.quizIdx + 1 >= state.quizList.length ? "Finish Round" : "Next Question"}</button>
+              `
+          }
+        `;
+
+        if (!state.quizLocked) {
+          stage.querySelectorAll("[data-q-opt]").forEach((b) => {
+            b.addEventListener("click", () => {
+              state.quizChoice = Number(b.getAttribute("data-q-opt"));
+              renderQuiz();
+            });
+          });
+          const sub = document.getElementById("quiz-sub-btn");
+          if (sub) {
+            sub.addEventListener("click", () => {
+              state.quizLocked = true;
+              if (state.quizChoice === q.mcq.answerIndex) {
+                state.quizScore += 1;
+                state.quizStreak += 1;
+                acc.coins = (acc.coins || 0) + 10;
+                addXp(25, `Quiz Streak ${state.quizStreak}`);
+              } else {
+                state.quizStreak = 0;
+                commitAccount();
+              }
+              renderQuiz();
+            });
+          }
+        } else {
+          document.getElementById("quiz-next-btn").addEventListener("click", () => {
+            if (state.quizIdx + 1 >= state.quizList.length) {
+              state.quizDone = true;
+              commitAccount();
+            } else {
+              state.quizIdx += 1;
+              state.quizChoice = null;
+              state.quizLocked = false;
+            }
+            renderQuiz();
+          });
+        }
+      }
+
+      /* ===================================================================
+         MILESTONES, SHOP, INVENTORY & GARDEN
+         =================================================================== */
+      function renderMilestones() {
+        const acc = state.acc;
+        if (!acc) return;
+        const lv = levelFromXp(acc.xp);
+        const grid = document.getElementById("milestones-grid");
+        grid.innerHTML = "";
+
+        MILESTONE_ITEMS.forEach((m) => {
+          const claimed = (acc.claimedMilestones || []).includes(m.level);
+          const unlocked = lv >= m.level;
+          const card = document.createElement("div");
+          card.className = "rounded-2xl bg-parchment/60 border border-[#d8ccb6] p-4 flex flex-col justify-between gap-3";
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${unlocked ? "bg-emerald-100 text-emerald-900" : "bg-amber-100 text-amber-800"}">Level ${m.level}</span>
+                <span class="text-xs font-bold text-muted">${claimed ? "Claimed" : unlocked ? "Ready" : `Lv. ${lv}/${m.level}`}</span>
+              </div>
+              <h3 class="text-base font-extrabold text-ink">${m.title}</h3>
+              <p class="text-xs text-muted mt-1">${m.desc}</p>
+            </div>
+          `;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.disabled = claimed || !unlocked;
+          btn.className = claimed || !unlocked
+            ? "self-start px-3.5 py-2 rounded-xl bg-warm text-muted text-xs font-bold opacity-60"
+            : "self-start px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold";
+          btn.textContent = claimed ? "Claimed" : unlocked ? "Claim Reward" : "Locked";
+          btn.addEventListener("click", () => {
+            if (!Array.isArray(acc.claimedMilestones)) acc.claimedMilestones = [];
+            acc.claimedMilestones.push(m.level);
+            acc.coins = (acc.coins || 0) + (m.coins || 0);
+            if (m.gems) acc.gems = (acc.gems || 0) + m.gems;
+            if (m.seeds) {
+              Object.entries(m.seeds).forEach(([k, v]) => {
+                acc.inventory[k] = (acc.inventory[k] || 0) + v;
+              });
+            }
+            if (m.can) {
+              acc.inventory[m.can] = Math.max(1, acc.inventory[m.can] || 0);
+              acc.equippedCan = m.can;
+              acc.canCharges = canCapacity(m.can);
+            }
+            commitAccount();
+            renderMilestones();
+            renderInventory();
+            toast(`Claimed ${m.title}!`);
+          });
+          card.appendChild(btn);
+          grid.appendChild(card);
+        });
+      }
+
+      function renderShop() {
+        const acc = state.acc;
+        if (!acc) return;
+        const grid = document.getElementById("shop-grid");
+        grid.innerHTML = "";
+        SHOP_ITEMS.forEach((it) => {
+          const owned = acc.inventory[it.id] || 0;
+          const isOwnedCan = it.type === "cans" && (owned > 0 || acc.equippedCan === it.id);
+          const card = document.createElement("div");
+          card.className = "rounded-2xl bg-parchment/60 border border-[#d8ccb6] p-4 flex flex-col justify-between gap-3";
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">${it.cost} Coins</span>
+                <span class="text-xs font-bold text-muted">Owned: ${owned}</span>
+              </div>
+              <h3 class="text-sm font-extrabold text-ink">${it.name}</h3>
+              <p class="text-xs text-muted mt-1">${it.desc}</p>
+            </div>
+          `;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.disabled = isOwnedCan || acc.coins < it.cost;
+          btn.className = isOwnedCan || acc.coins < it.cost
+            ? "px-3.5 py-2 rounded-xl bg-warm text-muted text-xs font-bold opacity-60"
+            : "px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold";
+          btn.textContent = isOwnedCan ? "Equipped / Owned" : `Buy (${it.cost} Coins)`;
+          btn.addEventListener("click", () => {
+            if (acc.coins < it.cost) return;
+            acc.coins -= it.cost;
+            acc.inventory[it.id] = (acc.inventory[it.id] || 0) + 1;
+            if (it.type === "cans") {
+              acc.equippedCan = it.id;
+              acc.canCharges = canCapacity(it.id);
+            }
+            commitAccount();
+            renderShop();
+            renderInventory();
+            renderGarden();
+            toast(`Bought ${it.name}!`);
+          });
+          card.appendChild(btn);
+          grid.appendChild(card);
+        });
+      }
+
+      function renderInventory() {
+        const acc = state.acc;
+        if (!acc) return;
+        const grid = document.getElementById("inventory-grid");
+        grid.innerHTML = "";
+
+        const entries = [];
+        if (state.invFilter === "all" || state.invFilter === "cans") {
+          ["can_clay", "can_brass", "can_emerald"].forEach((cid) => {
+            const qty = acc.inventory[cid] || (cid === "can_clay" ? 1 : 0);
+            if (qty <= 0 && acc.equippedCan !== cid) return;
+            const eq = acc.equippedCan === cid;
+            entries.push({
+              tag: eq ? "Equipped" : "Can",
+              title: canName(cid),
+              meta: `Qty: ${qty} · Cap: ${canCapacity(cid)}`,
+              desc: `Capacity ${canCapacity(cid)} charges.`,
+              btnText: eq ? "Equipped" : "Equip",
+              disabled: eq,
+              fn: () => {
+                acc.equippedCan = cid;
+                acc.canCharges = Math.min(acc.canCharges, canCapacity(cid));
+                commitAccount();
+                renderInventory();
+                renderGarden();
+                toast(`Equipped ${canName(cid)}`);
+              }
+            });
+          });
+        }
+
+        if (state.invFilter === "all" || state.invFilter === "seeds") {
+          SHOP_ITEMS.filter((s) => s.type === "seeds").forEach((s) => {
+            const qty = acc.inventory[s.id] || 0;
+            const sel = acc.selectedSeed === s.id;
+            entries.push({
+              tag: sel ? "Selected" : "Seed",
+              title: s.name,
+              meta: `Qty: ${qty} · ${s.waters} waters`,
+              desc: s.desc,
+              btnText: sel ? "Selected" : "Select Seed",
+              disabled: sel || qty <= 0,
+              fn: () => {
+                acc.selectedSeed = s.id;
+                commitAccount();
+                renderInventory();
+                renderGarden();
+                toast(`Selected ${s.name}`);
+              }
+            });
+          });
+        }
+
+        if (state.invFilter === "all" || state.invFilter === "items") {
+          SHOP_ITEMS.filter((i) => i.type === "items").forEach((i) => {
+            const qty = i.id === "item_gem" ? Math.max(acc.gems || 0, acc.inventory[i.id] || 0) : acc.inventory[i.id] || 0;
+            entries.push({
+              tag: "Supply",
+              title: i.name,
+              meta: `Qty: ${qty}`,
+              desc: i.desc,
+              btnText: "Use",
+              disabled: qty <= 0,
+              fn: () => {
+                if (i.id === "item_lantern") {
+                  acc.inventory[i.id] -= 1;
+                  addXp(45, "Night Lantern");
+                } else if (i.id === "item_charm") {
+                  acc.inventory[i.id] -= 1;
+                  acc.streak = (acc.streak || 0) + 1;
+                  commitAccount();
+                  toast("Memory Charm used! Streak +1");
+                } else if (i.id === "item_compost") {
+                  const idx = acc.plots.findIndex((p) => p.seedId && p.growth < 3);
+                  if (idx === -1) {
+                    toast("Plant a seed first to use Compost!", "warn");
+                    return;
+                  }
+                  acc.inventory[i.id] -= 1;
+                  acc.plots[idx].growth = Math.min(3, acc.plots[idx].growth + 1);
+                  commitAccount();
+                  drawGarden();
+                  toast(`Boosted Plot #${idx + 1}!`);
+                } else if (i.id === "item_gem") {
+                  acc.gems = (acc.gems || 0) + 1;
+                  commitAccount();
+                  toast("+1 Gem Shard!");
+                }
+                renderInventory();
+              }
+            });
+          });
+        }
+
+        entries.forEach((e) => {
+          const card = document.createElement("div");
+          card.className = "rounded-2xl bg-parchment/60 border border-[#d8ccb6] p-4 flex flex-col justify-between gap-3";
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900">${e.tag}</span>
+                <span class="text-xs font-bold text-muted">${e.meta}</span>
+              </div>
+              <h3 class="text-sm font-extrabold text-ink">${e.title}</h3>
+              <p class="text-xs text-muted mt-1">${e.desc}</p>
+            </div>
+          `;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.disabled = e.disabled;
+          btn.className = e.disabled
+            ? "px-3 py-1.5 rounded-xl bg-warm text-muted text-xs font-bold opacity-60"
+            : "px-3 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold";
+          btn.textContent = e.btnText;
+          btn.addEventListener("click", e.fn);
+          card.appendChild(btn);
+          grid.appendChild(card);
+        });
+      }
+
+      function findSeed(id) {
+        return SHOP_ITEMS.find((s) => s.id === id) || SHOP_ITEMS.find((s) => s.id === "seed_mint");
+      }
+
+      function renderGarden() {
+        const acc = state.acc;
+        if (!acc) return;
+        const seeds = SHOP_ITEMS.filter((s) => s.type === "seeds");
+        const selWrap = document.getElementById("garden-seed-selector");
+        selWrap.innerHTML = "";
+
+        seeds.forEach((s) => {
+          const qty = acc.inventory[s.id] || 0;
+          const active = acc.selectedSeed === s.id;
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = active
+            ? "px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-800 text-white"
+            : "px-3 py-1.5 rounded-xl text-xs font-bold bg-warm text-ink border border-[#d8ccb6]";
+          b.textContent = `${s.name} (${qty})`;
+          b.addEventListener("click", () => {
+            acc.selectedSeed = s.id;
+            commitAccount();
+            renderGarden();
+          });
+          selWrap.appendChild(b);
+        });
+
+        const plotsGrid = document.getElementById("garden-plots-grid");
+        plotsGrid.innerHTML = "";
+        acc.plots.forEach((plot, idx) => {
+          const seed = plot.seedId ? findSeed(plot.seedId) : null;
+          const req = seed ? seed.waters : 2;
+          const ready = Boolean(plot.seedId && plot.growth >= req);
+
+          const card = document.createElement("div");
+          card.className = "rounded-2xl bg-parchment/60 border border-[#d8ccb6] p-3 flex flex-col gap-2";
+          card.innerHTML = `
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span class="text-emerald-950">Plot #${idx + 1}</span>
+              <span class="text-muted">${!plot.seedId ? "Empty" : ready ? "Mature" : `${plot.growth}/${req} Waters`}</span>
+            </div>
+            <canvas id="plot-cv-${idx}" width="180" height="96" class="pixel-canvas w-full rounded-xl border border-[#d8ccb6]"></canvas>
+            <div id="plot-act-${idx}"></div>
+          `;
+
+          const act = card.querySelector(`#plot-act-${idx}`);
+          if (!plot.seedId) {
+            const chosen = findSeed(acc.selectedSeed);
+            const has = (acc.inventory[chosen.id] || 0) > 0;
+            const b = document.createElement("button");
+            b.type = "button";
+            b.disabled = !has;
+            b.className = has ? "w-full py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold" : "w-full py-1.5 rounded-xl bg-warm text-muted text-xs font-bold opacity-60";
+            b.textContent = has ? `Plant ${chosen.name.split(" ")[0]}` : "No Seed";
+            b.addEventListener("click", () => {
+              acc.inventory[chosen.id] -= 1;
+              plot.seedId = chosen.id;
+              plot.growth = 0;
+              plot.watered = false;
+              commitAccount();
+              renderGarden();
+              toast(`Planted in Plot #${idx + 1}`);
+            });
+            act.appendChild(b);
+          } else if (!ready) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.disabled = acc.canCharges <= 0;
+            b.className = acc.canCharges > 0 ? "w-full py-1.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold" : "w-full py-1.5 rounded-xl bg-warm text-muted text-xs font-bold opacity-60";
+            b.textContent = `Water (${acc.canCharges} left)`;
+            b.addEventListener("click", () => {
+              acc.canCharges -= 1;
+              plot.growth = Math.min(req, plot.growth + 1);
+              plot.watered = true;
+              addXp(10, `Watered Plot #${idx + 1}`);
+              renderGarden();
+            });
+            act.appendChild(b);
+          } else {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "w-full py-1.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold";
+            b.textContent = `Harvest (+${seed.coins} Coins)`;
+            b.addEventListener("click", () => {
+              const mult = acc.equippedCan === "can_emerald" ? 1.3 : acc.equippedCan === "can_brass" ? 1.15 : 1.0;
+              acc.coins = (acc.coins || 0) + seed.coins;
+              plot.seedId = null;
+              plot.growth = 0;
+              plot.watered = false;
+              addXp(Math.round(seed.xp * mult), `Harvested ${seed.name}`);
+              renderGarden();
+            });
+            act.appendChild(b);
+          }
+          plotsGrid.appendChild(card);
+        });
+
+        const idxGrid = document.getElementById("botanical-index-grid");
+        idxGrid.innerHTML = "";
+        seeds.forEach((s) => {
+          const box = document.createElement("div");
+          box.className = "rounded-xl bg-white border border-[#e6dcc8] p-3";
+          box.innerHTML = `
+            <div class="text-xs font-extrabold text-emerald-900">${s.name}</div>
+            <p class="text-xs text-muted mt-0.5">${s.desc}</p>
+            <div class="text-[11px] font-bold text-ink mt-1.5">${s.waters} Waters · +${s.coins} Coins · +${s.xp} XP</div>
+          `;
+          idxGrid.appendChild(box);
+        });
+
+        drawGarden();
+      }
+
+      function drawGarden() {
+        const pan = document.getElementById("garden-panorama");
+        if (pan) {
+          const ctx = pan.getContext("2d");
+          ctx.clearRect(0, 0, pan.width, pan.height);
+          ctx.fillStyle = "#dcfce7";
+          ctx.fillRect(0, 0, pan.width, 102);
+          ctx.fillStyle = "#fbbf24";
+          ctx.fillRect(650 + Math.sin(state.tick * 0.08) * 10, 20, 22, 22);
+          ctx.fillStyle = "#86efac";
+          ctx.fillRect(0, 88, pan.width, 32);
+          ctx.fillStyle = "#166534";
+          ctx.fillRect(0, 108, pan.width, 57);
+          for (let x = 45; x < pan.width - 40; x += 130) {
+            ctx.fillStyle = "#78350f";
+            ctx.fillRect(x + 8, 92, 8, 16);
+            ctx.fillStyle = "#15803d";
+            ctx.fillRect(x, 74, 24, 18);
+          }
+        }
+
+        const acc = state.acc;
+        if (!acc || !acc.plots) return;
+        acc.plots.forEach((p, idx) => {
+          const cv = document.getElementById("plot-cv-" + idx);
+          if (!cv) return;
+          const ctx = cv.getContext("2d");
+          ctx.clearRect(0, 0, cv.width, cv.height);
+          ctx.fillStyle = "#f0fdf4";
+          ctx.fillRect(0, 0, cv.width, 60);
+          ctx.fillStyle = p.watered ? "#5c3a21" : "#8b5a2b";
+          ctx.fillRect(0, 60, cv.width, 36);
+          if (!p.seedId) {
+            ctx.fillStyle = "#a16207";
+            ctx.fillRect(82, 70, 16, 6);
+            return;
+          }
+          const s = findSeed(p.seedId);
+          const st = Math.min(3, p.growth || 0);
+          const h = 8 + st * 12;
+          ctx.fillStyle = "#15803d";
+          ctx.fillRect(87, 60 - h, 6, h);
+          if (st >= 1) {
+            ctx.fillStyle = "#22c55e";
+            ctx.fillRect(76, 60 - Math.floor(h * 0.65), 11, 5);
+            ctx.fillRect(93, 60 - Math.floor(h * 0.8), 11, 5);
+          }
+          if (st >= 2) {
+            ctx.fillStyle = s.color;
+            ctx.fillRect(82, 60 - h - 9 + Math.round(Math.sin(state.tick * 0.2 + idx) * 2), 16, 10);
+          }
+        });
+      }
+
+      setInterval(() => {
+        state.tick += 1;
+        if (state.tab === "garden") drawGarden();
+        if (state.acc) saveVault();
+      }, 220);
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && state.acc) saveVault();
+      });
+      window.addEventListener("beforeunload", () => {
+        if (state.acc) saveVault();
+      });
+
+      function renderSavesModal() {
+        const acc = state.acc;
+        const list = document.getElementById("save-slots-list");
+        if (!acc || !list) return;
+        if (!Array.isArray(acc.saveSlots) || acc.saveSlots.length !== 3) {
+          acc.saveSlots = [null, null, null];
+        }
+        list.innerHTML = "";
+        for (let i = 0; i < 3; i++) {
+          const snap = acc.saveSlots[i];
+          const row = document.createElement("div");
+          row.className = "flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-parchment border border-[#d8ccb6]";
+          const info = document.createElement("div");
+          info.className = "text-xs";
+          info.innerHTML = snap
+            ? `<strong>Slot ${i + 1}:</strong> Lv. ${levelFromXp(snap.xp)} · ${snap.coins} Coins · ${snap.xp} XP (${String(snap.branch || "sarf").toUpperCase()})`
+            : `<strong>Slot ${i + 1}:</strong> <em>Empty</em>`;
+          const btns = document.createElement("div");
+          btns.className = "flex gap-1.5";
+
+          const sBtn = document.createElement("button");
+          sBtn.type = "button";
+          sBtn.className = "px-3 py-1 rounded-lg bg-emerald-800 text-white text-xs font-bold";
+          sBtn.textContent = "Save";
+          sBtn.addEventListener("click", () => {
+            const copy = JSON.parse(JSON.stringify(acc));
+            copy.saveSlots = [null, null, null];
+            acc.saveSlots[i] = copy;
+            commitAccount();
+            renderSavesModal();
+            toast(`Saved snapshot to Slot ${i + 1}`);
+          });
+
+          const lBtn = document.createElement("button");
+          lBtn.type = "button";
+          lBtn.disabled = !snap;
+          lBtn.className = "px-3 py-1 rounded-lg bg-white text-ink text-xs font-bold border border-[#d8ccb6] disabled:opacity-40";
+          lBtn.textContent = "Load";
+          lBtn.addEventListener("click", () => {
+            const email = acc.email;
+            const pwHash = acc.pwHash;
+            const slots = acc.saveSlots;
+            const restored = JSON.parse(JSON.stringify(snap));
+            restored.email = email;
+            restored.pwHash = pwHash;
+            restored.saveSlots = slots;
+            state.acc = restored;
+            commitAccount();
+            renderAll();
+            renderSavesModal();
+            toast(`Loaded Slot ${i + 1}`);
+          });
+          btns.appendChild(sBtn);
+          btns.appendChild(lBtn);
+          row.appendChild(info);
+          row.appendChild(btns);
+          list.appendChild(row);
+        }
+      }
+
+      function exportJson() {
+        const blob = new Blob([JSON.stringify({ app: "Al-Mizan Study Quest", vault }, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "almizan-study-quest-save.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        toast("Exported save (.json)");
+      }
+
+      function importJsonFile(file, onAuth) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || "{}"));
+            const v = parsed.vault || parsed;
+            if (!v || typeof v.accounts !== "object") throw new Error("Bad file");
+            vault.accounts = { ...vault.accounts, ...v.accounts };
+            vault.remembered = Array.from(new Set([...(vault.remembered || []), ...(v.remembered || [])]));
+            saveVault();
+            renderRemembered();
+            if (onAuth) {
+              setAuthBanner("Imported save backup! Select or enter your email and password.", false);
+            } else if (state.acc && vault.accounts[state.acc.email]) {
+              state.acc = vault.accounts[state.acc.email];
+              renderAll();
+              renderSavesModal();
+            }
+            toast("Imported save (.json)");
+          } catch (_) {
+            if (onAuth) setAuthBanner("Invalid JSON backup file.", true);
+            else toast("Invalid JSON backup file.", "err");
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function renderAll() {
+        refreshHud();
+        renderNotes();
+        renderFlashcards();
+        renderMcq();
+        renderQuiz();
+        renderMilestones();
+        renderShop();
+        renderInventory();
+        renderGarden();
+      }
+
+      /* ===================================================================
+         WIRE EVENTS & INIT
+         =================================================================== */
+      document.getElementById("toggle-login-pw").addEventListener("click", () => {
+        const inp = document.getElementById("login-password");
+        const btn = document.getElementById("toggle-login-pw");
+        const show = inp.type === "password";
+        inp.type = show ? "text" : "password";
+        btn.textContent = show ? "Hide" : "Show";
+      });
+
+      document.getElementById("auth-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const res = signInEmail(
+          document.getElementById("login-email").value,
+          document.getElementById("login-name").value,
+          document.getElementById("login-password").value,
+          document.getElementById("remember-me-check").checked
+        );
+        if (!res.ok) setAuthBanner(res.err, true);
+      });
+
+      document.getElementById("guest-login-btn").addEventListener("click", signInGuest);
+      document.getElementById("emergency-unlock-btn").addEventListener("click", emergencyEnter);
+
+      const gModal = document.getElementById("google-modal");
+      document.getElementById("open-google-btn").addEventListener("click", () => {
+        document.getElementById("google-modal-error").classList.add("hidden");
+        document.getElementById("google-email").value = document.getElementById("login-email").value || "";
+        document.getElementById("google-password").value = "";
+        gModal.classList.remove("hidden");
+      });
+      document.getElementById("cancel-google-modal").addEventListener("click", () => gModal.classList.add("hidden"));
+      document.getElementById("google-modal-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const res = signInEmail(
+          document.getElementById("google-email").value,
+          "",
+          document.getElementById("google-password").value,
+          true
+        );
+        if (!res.ok) {
+          const err = document.getElementById("google-modal-error");
+          err.textContent = res.err;
+          err.classList.remove("hidden");
+        } else {
+          gModal.classList.add("hidden");
+        }
+      });
+
+      document.getElementById("auth-export-btn").addEventListener("click", exportJson);
+      document.getElementById("app-export-btn").addEventListener("click", exportJson);
+      const authFile = document.getElementById("auth-file-input");
+      const appFile = document.getElementById("app-file-input");
+      document.getElementById("auth-import-btn").addEventListener("click", () => authFile.click());
+      document.getElementById("app-import-btn").addEventListener("click", () => appFile.click());
+      authFile.addEventListener("change", (ev) => {
+        if (ev.target.files[0]) importJsonFile(ev.target.files[0], true);
+        ev.target.value = "";
+      });
+      appFile.addEventListener("change", (ev) => {
+        if (ev.target.files[0]) importJsonFile(ev.target.files[0], false);
+        ev.target.value = "";
+      });
+
+      const sModal = document.getElementById("saves-modal");
+      document.getElementById("open-saves-btn").addEventListener("click", () => {
+        renderSavesModal();
+        sModal.classList.remove("hidden");
+      });
+      document.getElementById("close-saves-modal").addEventListener("click", () => sModal.classList.add("hidden"));
+
+      const pModal = document.getElementById("profile-modal");
+      function closeProfileModal() {
+        pModal.classList.add("hidden");
+      }
+      document.getElementById("open-profile-btn").addEventListener("click", () => {
+        if (!state.acc) return;
+        document.getElementById("profile-username-input").value = state.acc.name || "";
+        document.getElementById("profile-email-label").textContent = state.acc.email || "";
+        pModal.classList.remove("hidden");
+        document.getElementById("profile-username-input").focus();
+      });
+      document.getElementById("close-profile-modal").addEventListener("click", closeProfileModal);
+      document.getElementById("cancel-profile-btn").addEventListener("click", closeProfileModal);
+      document.getElementById("profile-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!state.acc) return;
+        const nextName = String(document.getElementById("profile-username-input").value || "").trim();
+        if (!nextName) {
+          toast("Please enter a user name.", "warn");
+          return;
+        }
+        state.acc.name = nextName;
+        commitAccount();
+        closeProfileModal();
+        toast(`User name updated to ${nextName}!`);
+      });
+
+      document.getElementById("sign-out-btn").addEventListener("click", signOut);
+
+      document.querySelectorAll("[data-nav]").forEach((btn) => {
+        btn.addEventListener("click", () => setNavTab(btn.getAttribute("data-nav"), true));
+      });
+      document.querySelectorAll("[data-hub-tile]").forEach((tile) => {
+        tile.addEventListener("click", () => setNavTab(tile.getAttribute("data-hub-tile"), true));
+      });
+
+      document.getElementById("hub-select-nahv").addEventListener("click", () => chooseBranch("nahv"));
+      document.getElementById("hub-select-sarf").addEventListener("click", () => chooseBranch("sarf"));
+      document.getElementById("open-branch-switch-btn").addEventListener("click", () => openBranchModal(null));
+      document.querySelectorAll("[data-open-branch-for]").forEach((b) => {
+        b.addEventListener("click", () => openBranchModal(b.getAttribute("data-open-branch-for")));
+      });
+      document.getElementById("pick-branch-nahv").addEventListener("click", () => chooseBranch("nahv"));
+      document.getElementById("pick-branch-sarf").addEventListener("click", () => chooseBranch("sarf"));
+      document.getElementById("close-branch-modal").addEventListener("click", closeBranchModal);
+
+      document.getElementById("fc-prev-btn").addEventListener("click", () => {
+        const deck = getBranchData(state.acc ? state.acc.branch : "sarf");
+        state.fcIdx = (state.fcIdx - 1 + deck.length) % deck.length;
+        state.fcFlipped = false;
+        renderFlashcards();
+      });
+      document.getElementById("fc-next-btn").addEventListener("click", () => {
+        const deck = getBranchData(state.acc ? state.acc.branch : "sarf");
+        state.fcIdx = (state.fcIdx + 1) % deck.length;
+        state.fcFlipped = false;
+        renderFlashcards();
+      });
+
+      document.getElementById("mcq-next-btn").addEventListener("click", () => {
+        const branch = state.acc ? state.acc.branch : "sarf";
+        const pool = getBranchData(branch).filter((d) => d.branch === branch && d.mcq);
+        state.mcqIdx = (state.mcqIdx + 1) % pool.length;
+        state.mcqChoice = null;
+        state.mcqLocked = false;
+        renderMcq();
+      });
+
+      document.getElementById("quiz-new-round-btn").addEventListener("click", () => buildQuizRound(true));
+
+      document.querySelectorAll(".inv-filter").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.invFilter = btn.getAttribute("data-inv-tab");
+          document.querySelectorAll(".inv-filter").forEach((b) => {
+            const on = b.getAttribute("data-inv-tab") === state.invFilter;
+            b.className = on
+              ? "inv-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-800 text-white"
+              : "inv-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-warm text-ink border border-[#d8ccb6]";
+          });
+          renderInventory();
+        });
+      });
+
+      document.getElementById("well-free-btn").addEventListener("click", () => {
+        const acc = state.acc;
+        if (!acc) return;
+        const cap = canCapacity(acc.equippedCan);
+        if (acc.canCharges >= cap) {
+          toast("Watering can is already full!");
+          return;
+        }
+        acc.canCharges += 1;
+        commitAccount();
+        renderGarden();
+        toast("Garden Well: +1 Charge");
+      });
+
+      document.getElementById("well-coin-btn").addEventListener("click", () => {
+        const acc = state.acc;
+        if (!acc) return;
+        if (acc.coins < 25) {
+          toast("Need 25 coins for a full refill.", "warn");
+          return;
+        }
+        acc.coins -= 25;
+        acc.canCharges = canCapacity(acc.equippedCan);
+        commitAccount();
+        renderGarden();
+        toast("Full watering can refill!");
+      });
+
+      loadVault();
+      renderRemembered();
+      if (vault.activeEmail && vault.accounts[vault.activeEmail]) {
+        const savedAcc = normalizeAccount(vault.accounts[vault.activeEmail], vault.activeEmail);
+        if (savedAcc.isGuest || savedAcc.rememberSession !== false) {
+          state.acc = savedAcc;
+          vault.accounts[savedAcc.email] = savedAcc;
+          launchStudio(`Welcome back, ${savedAcc.name}!`);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
